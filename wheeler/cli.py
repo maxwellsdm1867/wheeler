@@ -42,6 +42,44 @@ app.info.help = "Wheeler: a Claude Code-native research assistant with provenanc
 
 console = Console()
 
+conversation_app = typer.Typer(help="Create and verify a conversation artifact folder.")
+app.add_typer(conversation_app, name="conversation")
+
+
+@conversation_app.command("begin")
+def conversation_begin(
+    session_id: str = typer.Option("", help="Host task/session ID; generated when unavailable."),
+    root: Optional[Path] = typer.Option(None, help="Explicit output folder inside the project."),
+) -> None:
+    from uuid import uuid4
+    from wheeler.conversation import begin, project_root
+
+    try:
+        result = begin(project_root(Path.cwd()), session_id or uuid4().hex, root)
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+
+
+@conversation_app.command("audit")
+def conversation_audit(root: Path = typer.Option(..., help="Conversation root to verify.")) -> None:
+    from wheeler.config import load_config
+    from wheeler.conversation_audit import audit
+    from wheeler.graph.driver import get_sync_driver
+
+    config = load_config()
+    def query(text, params):
+        with get_sync_driver(config) as driver:
+            with driver.session(database=config.neo4j.database) as session:
+                return session.run(text, params).data()
+    try:
+        result = audit(root, config, query)
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+    if not result["complete"]:
+        raise typer.Exit(1)
+
 
 # ---------------------------------------------------------------------------
 # --version flag (eager callback, exits before subcommand dispatch)

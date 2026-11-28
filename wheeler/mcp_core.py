@@ -877,6 +877,8 @@ async def get_act(name: str, host: str = "") -> dict:
     every host. `orchestration_note` is the only host-specific part: it says
     how to achieve this act's orchestration shape on the calling host, and is
     empty for acts that orchestrate nothing. Read it as an appendix to the body.
+    `workspace_note` supplies the shared output-folder policy for research acts;
+    it takes precedence over historical output-path templates in the body.
 
     Args:
         name: Act name, with or without the prefix ("chat" or "wh:chat")
@@ -895,6 +897,8 @@ async def get_act(name: str, host: str = "") -> dict:
             "error": str(exc),
             "supported_hosts": list(acts_corpus.HOSTS),
         }
+    from wheeler.conversation import RESEARCH_ACTS, WORKSPACE_NOTE
+
     return {
         "name": act.name,
         "act_id": act.act_id,
@@ -906,6 +910,7 @@ async def get_act(name: str, host: str = "") -> dict:
         "host": resolved_host,
         "body": act.body,
         "orchestration_note": acts_corpus.orchestration_note(act, resolved_host),
+        "workspace_note": WORKSPACE_NOTE if act.act_id in RESEARCH_ACTS else "",
     }
 
 

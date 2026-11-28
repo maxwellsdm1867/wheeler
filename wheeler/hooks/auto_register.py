@@ -120,6 +120,17 @@ def main() -> None:
     except (json.JSONDecodeError, ValueError):
         return
 
+    # Conversation workspaces batch graph reconciliation at close. The legacy
+    # repository-local hook can coexist with the plugin hook, but must not add
+    # a Neo4j round trip to every write or register outside-folder files for it.
+    from wheeler.conversation import project_root, state_path
+
+    session_id = data.get("session_id")
+    if isinstance(session_id, str) and session_id:
+        project = project_root(Path(data.get("cwd") or Path.cwd()))
+        if state_path(project, session_id).exists():
+            return
+
     tool_input = data.get("tool_input", {})
     raw_path = tool_input.get("file_path") or tool_input.get("path", "")
     if not raw_path:
