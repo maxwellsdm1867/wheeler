@@ -530,7 +530,7 @@ def render_mode_profile(mode: str, version: str) -> str:
 
 
 def render_hooks_json() -> dict:
-    """One SessionStart hook, reporting a legacy install that shadows the plugin.
+    """Ship deterministic conversation hooks plus legacy-shadow detection.
 
     `wheeler install` puts act files in `~/.claude/commands/wh/`, and user-level
     commands WIN over plugin skills of the same name, so a machine carrying both
@@ -538,9 +538,16 @@ def render_hooks_json() -> dict:
     and `wheeler migrate-to-plugin` handle it from the CLI side; this covers the
     case where nobody thinks to run either, because the symptom is invisible.
     """
+    conversation_command = 'python3 "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/wheeler-conversation.py"'
+    def conversation_hook(matcher: str = "") -> dict:
+        group: dict = {"hooks": [{"type": "command", "command": conversation_command, "timeout": 5}]}
+        if matcher:
+            group["matcher"] = matcher
+        return group
+
     return {
         "description": (
-            "Warn when a legacy `wheeler install` is shadowing the plugin's /wh:* skills."
+            "Conversation artifact folders and legacy-install detection. No per-turn model calls."
         ),
         "hooks": {
             "SessionStart": [
@@ -548,12 +555,17 @@ def render_hooks_json() -> dict:
                     "hooks": [
                         {
                             "type": "command",
-                            "command": f'node "${{CLAUDE_PLUGIN_ROOT}}/{SHADOW_HOOK}"',
+                            "command": f'node "${{CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}}/{SHADOW_HOOK}"',
                             "timeout": 5,
                         }
                     ]
                 }
-            ]
+            ] + [conversation_hook()],
+            "PostToolUse": [conversation_hook(".*wheeler_core__get_act$")],
+            "PreToolUse": [conversation_hook("^(Write|Edit|apply_patch)$")],
+            "Stop": [conversation_hook()],
+            "SessionEnd": [conversation_hook()],
+            "PreCompact": [conversation_hook()],
         },
     }
 
@@ -783,6 +795,7 @@ def build_plugin_files(root: Path | None = None) -> dict[str, str]:
         CODEX_AGENT_META: render_openai_yaml(),
         HOOKS_CONFIG: _json_doc(render_hooks_json()),
         SHADOW_HOOK: render_shadow_hook(),
+        "hooks/wheeler-conversation.py": (Path(__file__).parent / "conversation.py").read_text(),
         INSTALL_DOC: render_install_doc(version, len(acts)),
     }
 

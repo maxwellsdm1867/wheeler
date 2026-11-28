@@ -51,6 +51,40 @@ Do the sweep first so the synthesis can cite a fully-linked graph.
 
 ---
 
+## Phase 0: Reconcile the conversation folder
+
+Use the conversation root supplied by the hook / `workspace_note`. Before relying
+on graph timestamps, run `wheeler conversation audit --root <root>`. This freshly
+enumerates every file below the root, including files produced by shell commands,
+and checks graph identity, current hashes, and generation links. Exit code 1 means
+there is work remaining, not permission to skip the inventory. A graph outage is
+reported as unavailable, never as complete. Do not scan or index outside folders
+in this pass. If resuming a legacy session with no folder, use the older session
+window below and explicitly describe that narrower coverage.
+
+Read WORKING.md and the substantive artifacts. Register missing files through
+`ensure_artifact`, using explicit `artifact_type="document"` for working notes,
+summaries and reports even when stored in a `.plans` subfolder. Register genuine
+plans as plans. A file node alone does not index every substantive decision or
+question in its contents: capture those as appropriate typed nodes, preserving
+uncertainty and source references. Infer who generated what and which inputs were
+used from available conversation and file evidence. Do not invent dependencies
+from filenames or shared directory membership. Reuse existing Executions where
+they describe the actual activity; record newly reconstructed provenance honestly.
+
+For artifacts already indexed, check missing links separately: an unchanged
+`ensure_artifact` call does not repair provenance. Existing source inputs outside
+the folder may be linked by known graph ID, but outside-file indexing is deferred.
+Scope the following orphan sweep and synthesis to this folder's nodes and the
+work identified in its working record; do not sweep another conversation merely
+because its timestamps fall in the same window.
+
+Save the synthesis below the same conversation root. After all registrations and
+links, including the synthesis itself, rerun the audit. Report file coverage and
+working-record content review separately. Never report a complete close while
+files are unindexed, changed, unreadable, duplicated, or missing generation links;
+name remaining gaps, including uncertain input or semantic relationships.
+
 ## Phase 1: Orphan Sweep
 
 ### 1.1 Determine the session window

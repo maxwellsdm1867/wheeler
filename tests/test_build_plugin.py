@@ -566,7 +566,7 @@ def test_hooks_config_references_an_emitted_script(files):
         h["command"] for e in data["hooks"]["SessionStart"] for h in e["hooks"]
     ]
     assert any(bp.SHADOW_HOOK in c for c in commands)
-    assert any("${CLAUDE_PLUGIN_ROOT}" in c for c in commands)
+    assert any("${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}" in c for c in commands)
     assert bp.SHADOW_HOOK in files
 
 
