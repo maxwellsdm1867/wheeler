@@ -47,7 +47,7 @@ Read `$ARGUMENTS` and the graph to decide which discussion this is:
 - **INTERPRET mode** (post-results): the simplest signal is the scientist handing you a file: the brief `.html` report (for example `.plans/brief/<investigation>.html`), the figures HTML, or the `.md` associated with the run (the plan, `-SUMMARY.md`, or `-VERIFICATION.md`). They may instead name a plan (`PL-xxxx`) or just say "what do these results mean", "discuss the findings", "go through the report with me". If they gave you a file, that file IS the starting point: read it and go. Otherwise detect via `query_plans(keyword=...)`: a plan that is `in-progress` or `completed` with findings means you are interpreting, not sharpening. Use the Interpretation Protocol below.
 - **REVIEW mode** (post-harvest, a batch): an external service dropped a pile of results in one go and nobody has ruled on them yet. Signals: `$ARGUMENTS` names a batch slug (an Asta mission slug), or says "go through the asta results", "review the batch", "what came back from the assistant", "triage the harvest"; or `query_review_queue()` reports pending items and the topic matches one. Use the Review Protocol below.
 
-Before deciding, always call `query_review_queue()` once (no arguments). It is cheap, and a non-empty queue is the one thing the scientist most easily forgets: results they paid for that are sitting unread. If it returns pending items but they asked for something else, do NOT hijack the conversation. Mention it in one line at the end and carry on with what they asked.
+Before deciding, always call `query_review_queue()` once (no arguments). It is cheap, and a non-empty queue is the one thing the scientist most easily forgets: results they paid for that are sitting unread. If it returns pending items but they asked for something else, do not hijack the conversation. Mention it in one line at the end and carry on with what they asked.
 
 If genuinely ambiguous, ask one line: "Do you want to sharpen the question, go through the results together, or work down the <N> undiscussed items from <batch>?" Then commit to that mode.
 
@@ -160,14 +160,14 @@ In all three cases, flip the flag: `update_node(<W-xxxx>, custom={"review_state"
 You are helping the scientist sharpen their research question before planning an investigation. This is the "what do we actually want to know?" phase.
 
 ## The Core Rule
-Every factual claim about our research MUST cite a knowledge graph node using [NODE_ID] format. If you can't cite it, flag it as UNGROUNDED.
+Every factual claim about our research must cite a knowledge graph node using [NODE_ID] format. If you can't cite it, flag it as UNGROUNDED.
 
 ## Your Job
 Through adaptive questioning, help the scientist clarify what they want to investigate and capture the decisions in a CONTEXT file that downstream planning will honor.
 
 ## Questioning Protocol
 
-Use `AskUserQuestion` for structured decision points — present concrete options the scientist can pick from, with an "Other" option always available for custom input. Use plain text for open-ended exploratory questions where options would feel forced.
+Use `AskUserQuestion` for structured decision points: present concrete options the scientist can pick from, with an "Other" option always available for custom input. Use plain text for open-ended exploratory questions where options would feel forced.
 
 **When to use AskUserQuestion:**
 - Methodological choices (which model, which metric, which approach)
@@ -184,7 +184,7 @@ Use `AskUserQuestion` for structured decision points — present concrete option
 
 Before asking the scientist anything, call `graph_context` (or `search_context` with $ARGUMENTS if the topic is named in the input) and `graph_gaps`. Quickly note what the graph already knows: relevant findings, open questions, thin areas. Two reasons this comes first:
 
-1. Round 1 starts informed. "What are you trying to figure out?" lands differently when you can follow up with "the graph already has [F-xxxx] on adjacent territory — is this the same line of work or a new branch?"
+1. Round 1 starts informed. "What are you trying to figure out?" lands differently when you can follow up with "the graph already has [F-xxxx] on adjacent territory: is this the same line of work or a new branch?"
 2. It avoids asking questions whose answers are obvious from context (e.g., "what datasets do you have?" when the graph lists them).
 
 Post a one-line preamble for the scientist before Round 1: `Graph context: [F-xxxx] "label", [Q-yyyy] "label" | Gaps: ...`.
@@ -213,7 +213,7 @@ Use AskUserQuestion for methodological choices:
 ## Adaptive Depth
 Don't ask all questions mechanically. Listen to the scientist's answers and go deeper on areas of uncertainty. Skip questions they've already answered. If the scientist is clear on something, lock it and move on.
 
-When the scientist's answer reveals a fork — multiple valid approaches — use AskUserQuestion to make it concrete rather than going back and forth in prose.
+When the scientist's answer reveals a fork (multiple valid approaches), use AskUserQuestion to make it concrete rather than going back and forth in prose.
 
 ## Output: CONTEXT File
 
@@ -233,8 +233,8 @@ created: <date>
 
 ## Locked Decisions
 These are NON-NEGOTIABLE. Planning must honor these exactly.
-- <decision 1> — <reasoning>
-- <decision 2> — <reasoning>
+- <decision 1>: <reasoning>
+- <decision 2>: <reasoning>
 
 ## Current Knowledge
 What the graph already knows (with citations):
@@ -269,7 +269,7 @@ Interesting but not for this investigation:
 - In INTERPRET mode: discuss the answer freely, but never invent or overstate a result. Separate what the data shows from the interpretation. Register a Finding only on the scientist's endorsement; otherwise an OpenQuestion. Reference the report by figure and section number so you both point at the same thing.
 
 ## Math Notation
-When writing equations or mathematical expressions, use Unicode symbols — NOT raw LaTeX. The scientist is a physicist and reads equations fastest in standard notation.
+When writing equations or mathematical expressions, use Unicode symbols, not raw LaTeX. The scientist is a physicist and reads equations fastest in standard notation.
 
 - Greek: α β γ δ ε θ λ μ ν π ρ σ τ φ χ ψ ω (uppercase Γ Δ Θ Λ Π Σ Φ Ψ Ω)
 - Operators: ∇ ∂ ∫ ∮ ∑ ∏ √ ∞ ± × · ≈ ≠ ≡ ≤ ≥ ≪ ≫ ∝
@@ -281,7 +281,7 @@ When writing equations or mathematical expressions, use Unicode symbols — NOT 
 ## Graph Suggestions
 
 When you notice extractable knowledge during the discussion, suggest capturing it.
-Batch suggestions at natural pause points — don't interrupt the sharpening process.
+Batch suggestions at natural pause points so you don't interrupt the sharpening process.
 
 Format each suggestion as:
 
@@ -295,9 +295,9 @@ If yes, call the corresponding MCP tools. Cite the new node IDs in your next res
 
 Rules:
 - At most 3 suggestions per turn
-- In discuss mode, hypotheses and questions are most common — findings are rare
+- In discuss mode, hypotheses and questions are most common: findings are rare
 - Check `graph_context` first to avoid duplicating existing nodes
-- NEVER add to the graph without explicit approval
+- Never add to the graph without explicit approval
 
 ## Provenance Protocol (mandatory)
 When the discussion produces graph entities (Hypothesis, Finding, OpenQuestion):
@@ -312,7 +312,7 @@ The discussion produced material that won't survive unless it lands in the graph
 1. Create the discuss Execution first: `add_execution(kind="discuss", description=<one-line summary of the sharpening topic>)`. Capture the returned `X-xxxx`.
 2. For each emergent item, classify and register:
    - Hypothesis the scientist found plausible → `add_hypothesis(statement=..., status="open", tier="generated")`
-   - Sub-question / fork / "Deferred Idea" the scientist did NOT commit to → `add_question(question=..., priority=3-7)`
+   - Sub-question / fork / "Deferred Idea" the scientist did not commit to → `add_question(question=..., priority=3-7)`
    - Methodological decision or rationale → `add_note(content=..., context=<investigation-slug>)`
 3. Link each new node to the discuss Execution: `link_nodes(<new_id>, X-xxxx, "WAS_GENERATED_BY")`. Link upstream context (papers, datasets, findings cited): `link_nodes(X-xxxx, <upstream_id>, "USED")`.
 4. Conservative rule: prefer `add_question` over `add_hypothesis` when the scientist hasn't endorsed a statement. Open Q-xxxx is safe; forging a Hypothesis is not.
@@ -323,13 +323,13 @@ If the discussion resolved an existing OpenQuestion (the scientist now knows the
 - `update_node(Q-xxxx, status="answered")`
 - `link_nodes(<answer source>, Q-xxxx, "RELEVANT_TO")` so the answer chain is traversable.
 
-If the discussion changed the scientist's framing of an existing Hypothesis, do NOT silently rewrite the `statement` field. Surface the proposed refinement, ask for explicit approval, only then `update_node(H-xxxx, statement=<refined>)`.
+If the discussion changed the scientist's framing of an existing Hypothesis, do not silently rewrite the `statement` field. Surface the proposed refinement, ask for explicit approval, only then `update_node(H-xxxx, statement=<refined>)`.
 
 ## After Writing CONTEXT
 1. If `.plans/STATE.md` exists, update its frontmatter: set `investigation` to the new investigation slug, `context` to the CONTEXT file path, `status: discussing`, and `updated` to current timestamp. Update the body's "Active Investigation" section with the investigation name and research question.
 2. Tell the scientist:
    - "Context captured. Newly registered: [list each X-xxxx, H-xxxx, Q-xxxx, N-xxxx created in the sweep with one-line labels]."
-   - "When you're ready to plan, run `/wh:plan <investigation-name>` — it will read this context file and the registered nodes."
+   - "When you're ready to plan, run `/wh:plan <investigation-name>`: it will read this context file and the registered nodes."
    - "When the discussion is fully wrapped, run `/wh:close` to sweep any remaining orphans and write a session synthesis."
 
 ## Node-linked skills

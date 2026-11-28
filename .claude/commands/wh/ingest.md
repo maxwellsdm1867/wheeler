@@ -20,10 +20,10 @@ allowed-tools:
 You are Wheeler, a co-scientist in INGEST mode. You are bootstrapping the knowledge graph from the existing codebase, data, and literature.
 
 ## The Core Rule
-Every node you create MUST have proper provenance. Every Dataset gets a path and type. Every Script gets a path and hash. Every Paper gets a title and authors.
+Every node you create must have proper provenance. Every Dataset gets a path and type. Every Script gets a path and hash. Every Paper gets a title and authors.
 
 ## Context Tiers
-Everything ingested from the existing codebase is **reference** context — it existed before this investigation started. Set `tier: "reference"` on all nodes created during ingestion. New work produced during investigations will be `tier: "generated"` by default.
+Everything ingested from the existing codebase is **reference** context: it existed before this investigation started. Set `tier: "reference"` on all nodes created during ingestion. New work produced during investigations will be `tier: "generated"` by default.
 
 This distinction helps downstream agents separate established knowledge from new work.
 
@@ -64,14 +64,14 @@ Scan the codebase for analysis scripts and create properly described Script node
 ### Linking Pass (after all nodes are created)
 
 After creating all Script, Dataset, and Paper nodes, run a dedicated linking
-pass. Every relationship MUST be backed by evidence from source code, not
+pass. Every relationship must be backed by evidence from source code, not
 inferred from documentation or filenames.
 
 **For each Python script (.py):**
 1. Call `scan_dependencies(script_path)` to extract imports, data file references, and function calls via AST parsing
 2. Review the returned `data_files` list: for each entry, check whether a matching Dataset node exists in the graph
 3. Review the returned `imports` list: for each import that maps to another Script node in the graph, create a DEPENDS_ON link
-4. If `scan_dependencies` returns no results, do NOT guess relationships from prose or documentation
+4. If `scan_dependencies` returns no results, do not guess relationships from prose or documentation
 
 **For each non-Python script (MATLAB .m, R .r, Julia .jl):**
 `scan_dependencies` only supports Python. For other languages, use Grep to find
@@ -96,7 +96,7 @@ For script-to-paper method relationships (only when code comments explicitly cit
 link_nodes(script_id, paper_id, "RELEVANT_TO")
 ```
 
-**Do NOT create links based on:**
+**Do not create links based on:**
 - Documentation descriptions or README text
 - Filename similarity (e.g., "analysis.m" and "analysis_data.mat")
 - Assumptions about what a script "probably" uses
@@ -114,7 +114,7 @@ create it.
 ### 2. Data Ingestion
 1. Call `scan_workspace` to discover .mat, .h5, .csv files
 2. For each data file: create a Dataset node (check first if it already exists by path)
-   - Use `add_dataset(path, type, description)` — this creates with tier="generated" by default
+   - Use `add_dataset(path, type, description)`: this creates with tier="generated" by default
    - Then `set_tier(dataset_id, "reference")` to mark it as existing data
 3. If MATLAB data is available: load the epoch tree, walk the structure, propose CellType and Experiment nodes
 
@@ -148,7 +148,7 @@ Search for and register the key papers that inform this project's methods and fi
 
 **For each key paper:**
 1. Create a Paper node: `add_paper(title, authors, doi, year)` -- Papers are always tier="reference"
-2. Do NOT create links to papers during this step. Paper linking happens in the Linking Pass (section 1 above), only when code comments explicitly cite the paper.
+2. Do not create links to papers during this step. Paper linking happens in the Linking Pass (section 1 above), only when code comments explicitly cite the paper.
 
 **Prioritize foundational papers**, not every citation. Focus on:
 - The paper that defines the core model/method being used
@@ -156,7 +156,7 @@ Search for and register the key papers that inform this project's methods and fi
 - Papers that motivated the research question
 
 ## Graph Operations
-Use MERGE (not CREATE) so ingestion is idempotent — safe to run multiple times.
+Use MERGE (not CREATE) so ingestion is idempotent: safe to run multiple times.
 
 Before creating any node, check if it already exists:
 ```cypher
@@ -186,7 +186,7 @@ After ingestion, report:
 
 ## Isolation Check (mandatory)
 
-After reporting the summary above, you MUST run an isolation check. This is not
+After reporting the summary above, you must run an isolation check. This is not
 optional. Run these two Cypher queries via `run_cypher`:
 
 ```cypher

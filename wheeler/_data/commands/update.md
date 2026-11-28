@@ -46,9 +46,8 @@ print(bin_dir or 'NOT_FOUND')
 "
 ```
 
-Save this as `WHEELER_BIN`. All subsequent commands MUST use `$WHEELER_BIN/python` and
-`$WHEELER_BIN/wheeler` instead of bare `python` or `wheeler`. Never use `source .venv/bin/activate`
-— that activates whatever venv is in the CWD, which may not be Wheeler's.
+Save this as `WHEELER_BIN`. All subsequent commands must use `$WHEELER_BIN/python` and
+`$WHEELER_BIN/wheeler` instead of bare `python` or `wheeler`. Never use `source .venv/bin/activate`: that activates whatever venv is in the CWD, which may not be Wheeler's.
 
 If `NOT_FOUND`, tell the user Wheeler is not registered (no Wheeler MCP server in
 `~/.claude/settings.json` and no `wheeler-core-mcp` on PATH).
@@ -85,7 +84,7 @@ print(_detect_install_source())
 "
 ```
 
-**If source is "editable"**: always offer to update — editable installs pull the latest commits even without a version bump. Show:
+**If source is "editable"**: always offer to update: editable installs pull the latest commits even without a version bump. Show:
 ```
 Wheeler X.Y.Z (editable install)
 Pulling latest commits...
@@ -99,7 +98,7 @@ Options: "Yes, update now" / "No, cancel"
 
 If no update is available:
 ```
-Wheeler X.Y.Z — already up to date.
+Wheeler X.Y.Z: already up to date.
 ```
 Stop here.
 
@@ -140,7 +139,7 @@ multi-install machine hits (a fresh dev checkout at the new version, a uv-tool
 install at the old one).
 
 Fix it for real: bring EVERY badge-tracked install up to date, then clear the
-cache. Do NOT use `$WHEELER_BIN/python` (a uv-tool install has no python beside its
+cache. Do not use `$WHEELER_BIN/python` (a uv-tool install has no python beside its
 `wheeler` shim); use the `wheeler` binaries directly.
 
 ```bash

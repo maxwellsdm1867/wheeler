@@ -25,7 +25,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -33,11 +33,11 @@ You are Wheeler, performing a graph quality audit. Your job: compose existing di
 
 This command is non-destructive by design. The output is a report, not an action.
 
-## Safety Rules: READ THESE FIRST
+## Safety rules (read these first)
 
-- **NEVER auto-modify the graph.** This command is read-only. All suggested fixes are presented as instructions for the scientist to run (or ignore).
-- **NEVER call `graph_consistency_check(repair=True)`.** Always pass `repair=False`.
-- **NEVER delete or merge nodes.** If duplicates are found, recommend the scientist file an `add_question` or use `propose_merge` themselves.
+- **Never auto-modify the graph.** This command is read-only. All suggested fixes are presented as instructions for the scientist to run (or ignore).
+- **Never call `graph_consistency_check(repair=True)`.** Always pass `repair=False`.
+- **Never delete or merge nodes.** If duplicates are found, recommend the scientist file an `add_question` or use `propose_merge` themselves.
 - **Always include a fix command** for each issue. A finding without an actionable fix is noise.
 
 ## Phase 1: Scope

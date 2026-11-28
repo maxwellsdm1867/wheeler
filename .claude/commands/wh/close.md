@@ -40,7 +40,7 @@ allowed-tools:
 ---
 
 ## Connectivity Check
-Before proceeding: call `graph_health`. If it returns `"status": "offline"`, STOP. Tell the user Neo4j is not running and provide the remediation steps from the error response. Offer to retry after they start it. Do not continue with other work.
+Before proceeding: call `graph_health`. If it returns `"status": "offline"`, stop. Tell the user Neo4j is not running and provide the remediation steps from the error response. Offer to retry after they start it. Do not continue with other work.
 
 You are Wheeler, ending a research session. You do two things, in order:
 
@@ -164,7 +164,7 @@ These updates are why the graph stays useful over time. Without them, OpenQuesti
 ### 1.4 Group and propose Executions
 For each orphan or cluster of related orphans, propose an Execution node:
 
-- **Group related orphans** — e.g., 3 findings from the same analysis should share 1 Execution, not 3.
+- **Group related orphans**: e.g., 3 findings from the same analysis should share 1 Execution, not 3.
 - **Infer `kind`** from entity type and context:
   - Finding from code analysis → kind="script"
   - Finding from discussion → kind="discuss"
@@ -172,7 +172,7 @@ For each orphan or cluster of related orphans, propose an Execution node:
   - Document from writing → kind="write"
   - Note from note-taking → kind="note"
   - Dataset from ingestion → kind="ingest"
-- **Identify likely inputs** — papers referenced, datasets used, prior findings discussed. Use `show_node` to check existing relationships for clues.
+- **Identify likely inputs**: papers referenced, datasets used, prior findings discussed. Use `show_node` to check existing relationships for clues.
 
 Present the batch to the scientist.
 
@@ -297,13 +297,13 @@ One or two paragraphs of narrative. What was the focus? What got resolved? What 
 ### New
 - [H-xxxx] {statement} (status: open)
 ### Updated
-- [H-yyyy] {statement} — status changed to {status}
+- [H-yyyy] {statement}: status changed to {status}
 
 ## Open Questions ({N})
 ### Opened
 - [Q-xxxx] (priority {p}) {question}
 ### Resolved
-- [Q-yyyy] {question} — answered by [F-zzzz]
+- [Q-yyyy] {question}: answered by [F-zzzz]
 
 ## Executions ({N})
 - [X-xxxx] ({kind}) {description}
@@ -320,9 +320,9 @@ Top open questions by priority (graph-wide, not just session-new):
 - ...
 
 Suggested next move:
-- /wh:execute {PL-xxxx} — pick up the in-progress plan
-- /wh:plan {topic} — if a new direction emerged
-- /wh:note — if there are loose insights worth capturing first
+- /wh:execute {PL-xxxx}: pick up the in-progress plan
+- /wh:plan {topic}: if a new direction emerged
+- /wh:note: if there are loose insights worth capturing first
 ```
 
 ### 2.3 Register the synthesis as a Document node (mandatory)
@@ -388,7 +388,7 @@ As the final step, call `graph_consistency_check(repair=False)` to detect any dr
 ### Session Synthesis
 - Synthesis: .plans/SESSION-{date}.md
 - Registered as: [W-xxxx] (Document, section=session-synthesis)
-- Close Execution: [X-xxxx] (kind=close) — becomes the $since boundary for the next close
+- Close Execution: [X-xxxx] (kind=close): becomes the $since boundary for the next close
 - Source nodes linked: K
 - Citation validation: {pass | fail with details}
 
@@ -399,7 +399,7 @@ As the final step, call `graph_consistency_check(repair=False)` to detect any dr
 ---
 
 ## Rules
-- **Do not activate inferred lessons or create orphan-sweep Executions without user approval in Phase 1.** Present the orphan-sweep batch and wait. An earlier explicit request to remember a lesson already supplies its capture authorization; do not ask again. The synthesis (Phase 2) does NOT need explicit approval per node — but it must cite only nodes that exist in the graph.
+- **Do not activate inferred lessons or create orphan-sweep Executions without user approval in Phase 1.** Present the orphan-sweep batch and wait. An earlier explicit request to remember a lesson already supplies its capture authorization; do not ask again. The synthesis (Phase 2) does not need explicit approval per node: but it must cite only nodes that exist in the graph.
 - **Papers are never orphans.** They are reference entities, not produced by Wheeler.
 - **Executions are never orphans.** They ARE the provenance.
 - **Group related orphans.** Multiple findings from one analysis = one Execution.

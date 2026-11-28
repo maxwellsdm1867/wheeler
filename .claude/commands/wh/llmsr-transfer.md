@@ -85,7 +85,7 @@ A withheld `fixed_theta_value` (null) is not a failure: it means no source const
 
 ## Wire semantics to the existing graph
 
-The ingest is STRUCTURALLY complete (both Findings `WAS_GENERATED_BY` the transfer, which `USED` the data and the source Script). It does NOT connect the result to what was ALREADY in the graph, a judgment call that lives here. After ingest:
+The ingest is STRUCTURALLY complete (both Findings `WAS_GENERATED_BY` the transfer, which `USED` the data and the source Script). It does not connect the result to what was already in the graph, a judgment call that lives here. After ingest:
 
 1. Read the two new Finding ids from the report. Read the existing graph via `query_hypotheses`, `query_open_questions`, `query_findings`, and `search_context`.
 2. Identify the edges to EXISTING nodes, and keep the two claims apart while you do it. A refit number that holds up `SUPPORTS` a hypothesis that ONE FORM governs these recordings; it says nothing about a hypothesis that the constants are shared, and a fixed-theta number is what bears on that one. A refit number that collapses on held-out data `CONTRADICTS` the shared-form hypothesis. Either Finding is `RELEVANT_TO` the open Question it addresses.

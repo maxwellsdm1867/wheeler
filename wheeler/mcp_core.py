@@ -18,6 +18,8 @@ from wheeler.graph import context, schema
 from wheeler.graph.cypher_guard import WRITE_KEYWORDS, is_read_only_cypher
 from wheeler.tools import graph_tools
 from wheeler.mcp_shared import (
+    ALWAYS_LOAD,
+    IDEMPOTENT_WRITE,
     DISCLOSURE,
     _pointerize,
     _strip_empty,
@@ -275,7 +277,7 @@ async def graph_status() -> dict:
     return counts
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False}, meta=ALWAYS_LOAD)
 @_logged
 async def graph_context(topic: str = "") -> str:
     """Fetch size-limited context from the Wheeler knowledge graph (recent findings, open questions, hypotheses).
@@ -334,7 +336,7 @@ async def graph_gaps(limit: int = 10, offset: int = 0, summary: bool = False) ->
 # --- Node read (filesystem) ---
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False}, meta=ALWAYS_LOAD)
 @_logged
 async def show_node(
     node_id: str = "",
@@ -669,7 +671,7 @@ async def run_cypher(query: str, limit: int = 100) -> dict:
 # --- Schema ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=IDEMPOTENT_WRITE)
 @_logged
 async def init_schema() -> dict:
     """Apply Wheeler knowledge graph constraints and indexes to Neo4j. Returns count of applied statements."""
@@ -742,7 +744,7 @@ async def search_findings(
         }
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False}, meta=ALWAYS_LOAD)
 @_logged
 async def search_context(
     query: str,
@@ -818,7 +820,7 @@ async def search_context(
         }
 
 
-@mcp.tool()
+@mcp.tool(annotations=IDEMPOTENT_WRITE)
 @_logged
 async def index_node(node_id: str, label: str, text: str) -> dict:
     """Add or update a Wheeler knowledge graph node's semantic embedding for search.

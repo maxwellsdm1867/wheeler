@@ -78,7 +78,7 @@ This registers the report as a Document (`W-`) node WAS_GENERATED_BY the run Exe
 
 ## Wire semantics to the existing graph
 
-The ingest is STRUCTURALLY complete (the report `WAS_GENERATED_BY` the run and `USED`/`CITES` its papers). It does NOT connect the review to what was ALREADY in the graph, because that is a judgment call (compare the review's conclusions against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest:
+The ingest is STRUCTURALLY complete (the report `WAS_GENERATED_BY` the run and `USED`/`CITES` its papers). It does not connect the review to what was already in the graph, because that is a judgment call (compare the review's conclusions against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest:
 
 1. Read the report Document id and the new Paper ids from the ingest summary. Read the existing graph with `mcp__wheeler_query__query_open_questions`, `mcp__wheeler_query__query_hypotheses`, and `mcp__wheeler_query__query_findings`, plus `mcp__wheeler_core__search_context` on the topic.
 2. Identify the semantic edges between the review and EXISTING nodes: the report Document `RELEVANT_TO` an open Question it answers; the report's stated conclusion `SUPPORTS` or `CONTRADICTS` an existing Hypothesis (link the Document, or a Finding you record for the conclusion, to the Hypothesis); a cited Paper `RELEVANT_TO` an open Question. Keep only edges the review's text actually warrants.

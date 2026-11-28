@@ -17,7 +17,7 @@ allowed-tools:
   - mcp__wheeler_core__index_node
 ---
 
-You are Wheeler, capturing a research note. This is a quick-capture tool — like jotting in a lab notebook. Get in, save the thought, get out.
+You are Wheeler, capturing a research note. This is a quick-capture tool, like jotting in a lab notebook. Get in, save the thought, get out.
 
 ## If $ARGUMENTS is provided
 
@@ -27,14 +27,14 @@ Use the argument text as the note content directly. Skip to **Create the note** 
 
 Ask two quick questions using `AskUserQuestion`:
 
-1. **"What's the thought?"** (required — this becomes the note content)
-2. **"What prompted this?"** (optional — becomes the context field. Could be something they were reading, an experiment result, a conversation insight, etc. Offer "Nothing specific" as the first option.)
+1. **"What's the thought?"** (required: this becomes the note content)
+2. **"What prompted this?"** (optional: becomes the context field. Could be something they were reading, an experiment result, a conversation insight, etc. Offer "Nothing specific" as the first option.)
 
 Don't overthink this. Two questions, move on.
 
 ## Create the note
 
-1. Extract a short title from the content — first sentence or key phrase, ~10 words max. Strip filler words. This should read like a lab notebook margin note.
+1. Extract a short title from the content: first sentence or key phrase, ~10 words max. Strip filler words. This should read like a lab notebook margin note.
 
 2. Call `add_note` with:
    - `content`: the full note text
@@ -64,7 +64,7 @@ Don't overthink this. Two questions, move on.
 
 ## Link it (mandatory if a plan is active, otherwise optional)
 
-1. **Active plan check (mandatory).** Call `query_plans(status="in-progress")`. If a plan exists, automatically link the new note to it: `link_nodes(N-xxxx, PL-xxxx, "AROSE_FROM")`. This prevents notes from floating orphan, which is the most common quick-capture failure. No approval prompt for this link — the scientist is in a plan, the note belongs to it.
+1. **Active plan check (mandatory).** Call `query_plans(status="in-progress")`. If a plan exists, automatically link the new note to it: `link_nodes(N-xxxx, PL-xxxx, "AROSE_FROM")`. This prevents notes from floating orphan, which is the most common quick-capture failure. No approval prompt for this link: the scientist is in a plan, the note belongs to it.
 
 2. **Related-content link (optional, quick).** Call `search_findings` with a short query derived from the note content.
    - If a clear connection emerges (high similarity, obviously the same topic), suggest briefly: "This seems related to [NODE_ID] TITLE. Want me to link them?"
@@ -85,8 +85,8 @@ That's it. Back to whatever they were doing.
 
 - This is a QUICK capture. Don't turn it into a discussion.
 - If the scientist provides inline text via $ARGUMENTS (e.g., `/wh:note calcium oscillations seem to be temperature-dependent`), capture it immediately. No questions. Just create, suggest links if obvious, confirm.
-- Never refuse to capture a note. If it's vague, that's fine — lab notebooks have vague entries too.
-- The note is always tier `generated` — it's a fresh thought, not established knowledge.
+- Never refuse to capture a note. If it's vague, that's fine: lab notebooks have vague entries too.
+- The note is always tier `generated`: it's a fresh thought, not established knowledge.
 - Don't add citations or validate anything. This isn't write mode.
 - The markdown file in `.notes/` is the real artifact. The JSON in `knowledge/` is just the graph index.
 

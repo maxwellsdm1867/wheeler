@@ -72,7 +72,7 @@ verify it works before closing the issue. Run the verify-and-close path:
 1. Read the issue's acceptance criteria
 2. Spawn a verifier agent to check each criterion against the current codebase
 3. If ALL criteria pass: document the fix and close the issue via `gh`
-4. If any criterion fails: report what passed and what did not, do NOT close
+4. If any criterion fails: report what passed and what did not, do not close
 
 How to tell the difference: if the user mentions a specific issue number,
 asks "what does X unblock/affect/change", or includes `--quick`, use the
@@ -498,7 +498,7 @@ Return structured results: one section per criterion with verdict and evidence.
 
 **If ANY criterion FAILS or is PARTIAL**:
 
-1. Do NOT close the issue.
+1. Do not close the issue.
 
 2. Report to the user what passed and what did not:
    ```

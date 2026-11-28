@@ -29,6 +29,23 @@ _SESSION_ID: str = f"session-{secrets.token_hex(4)}"
 # root, not the cwd the server process happened to be spawned in.
 _request_logger = RequestLogger(_config.resolved_wheeler_dir)
 
+# Tool annotations (MCP ToolAnnotations hints). Claude Code runs calls marked
+# read-only in parallel and auto-approves them more readily; destructiveHint
+# tells the host which calls deserve a confirmation. Hints, not enforcement:
+# CHAT/WRITE/EXECUTE modes are still enforced by allowed-tools and profiles.
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True}
+# Creates or amends nodes/edges; history is kept (content versions, change_log).
+ADDITIVE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False}
+# Safe to replay: a second identical call converges on the same state.
+IDEMPOTENT_WRITE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True}
+# Removes nodes, edges, or files.
+DESTRUCTIVE = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False}
+
+# Claude Code defers most MCP tools behind tool search. These few are the
+# opening move of nearly every act, so loading them up front saves a search
+# round trip per session. Keep this list short: each one costs context always.
+ALWAYS_LOAD = {"anthropic/alwaysLoad": True}
+
 # Lazy-loaded singleton for semantic search
 _embedding_store: object | None = None
 
@@ -66,6 +83,46 @@ def _safe_log(entry: RequestLog) -> None:
         logger.debug(
             "request log write failed for %s (continuing)", entry.tool_name, exc_info=True
         )
+
+
+async def _confirm_destructive(ctx, message: str) -> dict | None:
+    """Ask the person to approve an irreversible call, through MCP elicitation.
+
+    Returns None when the call may proceed, or a result dict the tool should
+    return instead of acting. The approval lives in the harness, not the
+    prompt: an act that forgot to ask, or a model that misread "yes", still
+    cannot delete without the person pressing accept.
+
+    Hosts that never declared elicitation (tests, older clients, Codex) proceed
+    exactly as before, guarded only by the act's own approval step. A host that
+    declared it but could not deliver the question fails CLOSED: an error is
+    not consent.
+    """
+    if ctx is None:
+        return None
+    try:
+        from mcp.types import ClientCapabilities, ElicitationCapability
+
+        supported = ctx.session.check_client_capability(
+            ClientCapabilities(elicitation=ElicitationCapability())
+        )
+    except Exception:
+        supported = False
+    if not supported:
+        return None
+    try:
+        # bool, not None: fastmcp 4 removed response_type=None, and an explicit
+        # yes/no means "accept" alone (an empty form submitted) is not consent.
+        result = await ctx.elicit(message, response_type=bool)
+    except Exception as exc:
+        logger.warning("elicitation failed, refusing destructive call: %s", exc)
+        return {"status": "not_confirmed", "action": "error",
+                "message": f"Could not ask for confirmation ({exc}); nothing was changed."}
+    if result.action == "accept" and getattr(result, "data", None) is True:
+        return None
+    action = result.action if result.action != "accept" else "answered_no"
+    return {"status": "not_confirmed", "action": action,
+            "message": "The person did not approve this change; nothing was changed."}
 
 
 def _logged(func):

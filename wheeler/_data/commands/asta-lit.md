@@ -57,7 +57,7 @@ Omit `--link-to` if there is no target. Pass `--used` with the graph node ids th
 
 ## Wire semantics to the existing graph
 
-The ingest is structurally complete (each found Paper `USED` the request inputs and links `RELEVANT_TO` the `--link-to` target). It does NOT connect the new papers to what was ALREADY in the graph, because that is a judgment call (compare the new papers against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest, lightly:
+The ingest is structurally complete (each found Paper `USED` the request inputs and links `RELEVANT_TO` the `--link-to` target). It does not connect the new papers to what was already in the graph, because that is a judgment call (compare the new papers against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest, lightly:
 
 1. Read the new Paper ids from the ingest report. Read the existing graph with `mcp__wheeler_query__query_open_questions` (open Questions a paper might bear on) and `mcp__wheeler_query__query_findings` (existing results a paper might cite), and `mcp__wheeler_core__search_context` on the topic.
 2. Identify the edges between NEW papers and EXISTING nodes: a new Paper `RELEVANT_TO` an open Question it addresses; a new Paper `CITES` an existing Paper or Finding where the citation is real and known.

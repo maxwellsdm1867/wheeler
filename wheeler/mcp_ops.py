@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 
-from fastmcp import FastMCP
+from fastmcp import Context, FastMCP
 
 from wheeler.config import project_knowledge_dir
 from wheeler.graph import provenance
@@ -18,6 +18,10 @@ from wheeler.tools import graph_tools
 from wheeler.validation import citations
 from wheeler import workspace
 from wheeler.mcp_shared import (
+    ADDITIVE,
+    DESTRUCTIVE,
+    READ_ONLY,
+    _confirm_destructive,
     _config,
     _logged,
     _verify_backend,
@@ -34,7 +38,7 @@ mcp = FastMCP(
 # --- Provenance ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def detect_stale(verbose: bool = False) -> list[dict]:
     """Find Wheeler knowledge graph Script nodes whose file no longer matches its recorded hash.
@@ -55,7 +59,7 @@ async def detect_stale(verbose: bool = False) -> list[dict]:
     return rows
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def hash_file(path: str) -> dict:
     """Compute SHA-256 hash of a file for Wheeler research provenance tracking. Most callers should use ensure_artifact instead, which hashes + registers in one call."""
@@ -63,7 +67,7 @@ async def hash_file(path: str) -> dict:
     return {"path": path, "sha256": sha}
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def scan_dependencies(script_path: str, link_to_graph: bool = False) -> dict:
     """Scan a Python script for imports and data file references for Wheeler research provenance.
@@ -158,7 +162,7 @@ async def _link_dependencies(
 # --- Workspace ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def scan_workspace() -> dict:
     """Scan research workspace paths defined in wheeler.yaml to discover data files and scripts for knowledge graph indexing.
@@ -185,14 +189,14 @@ async def scan_workspace() -> dict:
 # --- Citation validation ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def extract_citations(text: str) -> list[str]:
     """Extract all Wheeler knowledge graph node ID citations ([F-3a2b] format) from text using regex."""
     return citations.extract_citations(text)
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def validate_citations(text: str, verbose: bool = False) -> dict:
     """Validate all Wheeler knowledge graph citations in text against Neo4j. Checks existence and provenance.
@@ -217,7 +221,7 @@ async def validate_citations(text: str, verbose: bool = False) -> dict:
 # --- Retrieval quality ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def compute_retrieval_quality(
     output_text: str,
@@ -262,9 +266,9 @@ async def compute_retrieval_quality(
 # --- Consistency ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE)
 @_logged
-async def graph_consistency_check(repair: bool = False) -> dict:
+async def graph_consistency_check(repair: bool = False, ctx: Context | None = None) -> dict:
     """Check consistency across graph, JSON, and synthesis layers.
 
     Compares node inventories in Neo4j, knowledge/*.json, and synthesis/*.md.
@@ -294,6 +298,20 @@ async def graph_consistency_check(repair: bool = False) -> dict:
     result["paths"] = await audit_paths(_config)
 
     if repair:
+        planned = await repair_consistency(_config, report, dry_run=True)
+        acts = [a["action"] for a in planned.get("actions", [])]
+        n_regen = acts.count("regenerate_synthesis")
+        n_delete = acts.count("delete_orphaned_synthesis")
+        # The counts are the safety signal: a dev repo full of test debris shows
+        # thousands of deletions here, which is the moment to say no.
+        refused = await _confirm_destructive(
+            ctx,
+            f"Repair layer drift: regenerate {n_regen} synthesis files and "
+            f"DELETE {n_delete} orphaned synthesis files?",
+        )
+        if refused:
+            result["repairs"] = planned
+            return {**result, **refused}
         repair_log = await repair_consistency(_config, report, dry_run=False)
         result["repairs"] = repair_log
     else:
@@ -305,7 +323,7 @@ async def graph_consistency_check(repair: bool = False) -> dict:
 # --- Community detection ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def detect_communities(min_size: int = 3) -> dict:
     """Detect research theme clusters in the Wheeler knowledge graph.
@@ -327,7 +345,7 @@ async def detect_communities(min_size: int = 3) -> dict:
 # --- Contract validation ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=READ_ONLY)
 @_logged
 async def validate_task_contract(
     session_id: str,

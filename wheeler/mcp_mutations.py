@@ -14,11 +14,15 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from fastmcp import FastMCP
+from fastmcp import Context, FastMCP
 
 from wheeler.graph import provenance
 from wheeler.tools import graph_tools
 from wheeler.mcp_shared import (
+    ADDITIVE,
+    DESTRUCTIVE,
+    IDEMPOTENT_WRITE,
+    _confirm_destructive,
     _config,
     _SESSION_ID,
     _logged,
@@ -36,7 +40,7 @@ mcp = FastMCP(
 # --- Graph mutations ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def capture_lesson(
     name: str,
@@ -87,7 +91,7 @@ async def capture_lesson(
     }, _config))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def accept_skill(node_id: str) -> dict:
     """Activate a scientist-endorsed saved skill candidate by its Document ID.
@@ -101,7 +105,7 @@ async def accept_skill(node_id: str) -> dict:
     }, _config))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def retire_skill(node_id: str, reason: str) -> dict:
     """Remove a learned skill from active discovery, preserving its provenance.
@@ -114,7 +118,7 @@ async def retire_skill(node_id: str, reason: str) -> dict:
     }, _config))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_finding(
     description: str,
@@ -160,7 +164,7 @@ async def add_finding(
     return _compact_write_result(parsed)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_hypothesis(
     statement: str,
@@ -194,7 +198,7 @@ async def add_hypothesis(
     return _compact_write_result(parsed)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_question(
     question: str,
@@ -227,7 +231,7 @@ async def add_question(
     return _compact_write_result(parsed)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_dataset(
     path: str,
@@ -275,7 +279,7 @@ async def add_dataset(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_paper(
     title: str,
@@ -303,7 +307,7 @@ async def add_paper(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_document(
     title: str,
@@ -337,7 +341,7 @@ async def add_document(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_note(
     content: str,
@@ -397,7 +401,7 @@ async def _add_script_impl(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_script(
     script_path: str,
@@ -418,7 +422,7 @@ async def add_script(
     return await _add_script_impl(script_path, language, script_hash, language_version)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_analysis(
     script_path: str,
@@ -438,7 +442,7 @@ async def add_analysis(
     return await _add_script_impl(script_path, language, script_hash, language_version)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_plan(
     title: str,
@@ -470,7 +474,7 @@ async def add_plan(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def add_execution(
     kind: str,
@@ -507,7 +511,7 @@ async def add_execution(
     return _compact_write_result(json.loads(result))
 
 
-@mcp.tool()
+@mcp.tool(annotations=IDEMPOTENT_WRITE)
 @_logged
 async def ensure_artifact(
     path: str,
@@ -593,7 +597,7 @@ def _diet_ensure(parsed: dict) -> dict:
     return _compact_write_result(out)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def link_nodes(
     source_id: str,
@@ -631,7 +635,7 @@ async def link_nodes(
     return json.loads(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE)
 @_logged
 async def unlink_nodes(
     source_id: str,
@@ -672,9 +676,9 @@ async def unlink_nodes(
     return json.loads(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE)
 @_logged
-async def delete_node(node_id: str) -> dict:
+async def delete_node(node_id: str, ctx: Context | None = None) -> dict:
     """Permanently delete a Wheeler knowledge graph node, its knowledge file, synthesis file, all
     relationships, and embedding. This is irreversible. Use for removing
     incorrect or duplicate research nodes.
@@ -683,7 +687,14 @@ async def delete_node(node_id: str) -> dict:
     Hypothesis). All relationships connected to the node are also removed
     (DETACH DELETE). The knowledge JSON file and synthesis markdown file
     are deleted from disk. The embedding is removed from the search index.
+
+    Hosts that support MCP elicitation ask the person to approve first.
     """
+    refused = await _confirm_destructive(
+        ctx, f"Permanently delete {node_id}, its files, and all its relationships?"
+    )
+    if refused:
+        return refused
     result = await graph_tools.execute_tool(
         "delete_node",
         {"node_id": node_id, "session_id": _SESSION_ID},
@@ -692,22 +703,30 @@ async def delete_node(node_id: str) -> dict:
     return json.loads(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=DESTRUCTIVE)
 @_logged
-async def execute_merge(keep_id: str, merge_from_id: str) -> dict:
+async def execute_merge(
+    keep_id: str, merge_from_id: str, ctx: Context | None = None
+) -> dict:
     """Merge two duplicate nodes: redirect relationships, merge metadata, delete duplicate.
 
     Two-phase commit: prepares merged state in temp files, then commits
     graph changes and atomic file renames. If the graph operation fails,
     temp files are discarded and no changes are made.
 
-    Always call propose_merge first to preview what will happen.
+    Always call propose_merge first to preview what will happen. Hosts that
+    support MCP elicitation ask the person to approve first.
     """
+    refused = await _confirm_destructive(
+        ctx, f"Merge {merge_from_id} into {keep_id}? {merge_from_id} will be deleted."
+    )
+    if refused:
+        return refused
     from wheeler.merge import execute_merge as _execute
     return await _execute(_config, keep_id, merge_from_id)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def set_tier(node_id: str, tier: str) -> dict:
     """Set context tier of a Wheeler knowledge graph node to 'reference' (established) or 'generated' (new work)."""
@@ -717,7 +736,7 @@ async def set_tier(node_id: str, tier: str) -> dict:
     return json.loads(result)
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def update_node(
     node_id: str,
@@ -776,7 +795,7 @@ async def update_node(
 # --- Bulk registration ---
 
 
-@mcp.tool()
+@mcp.tool(annotations=ADDITIVE)
 @_logged
 async def register_batch(
     nodes: list[dict] | None = None,

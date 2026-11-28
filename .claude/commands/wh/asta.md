@@ -42,7 +42,7 @@ curated via `wheeler services enable/disable`), else the bundled catalog
 (every default enabled until the user starts curating). It then runs each
 service's `available` probe (for example `asta auth status`) and returns only
 the ones that pass, so a disabled, unauthenticated, or uninstalled service
-simply will not appear. Do NOT maintain a service table in this file; trust the
+simply will not appear. Do not maintain a service table in this file; trust the
 registry. If the list is empty, tell the user no services are available (either
 none are enabled, or asta is not authenticated: `asta auth status`) and stop.
 
@@ -58,7 +58,7 @@ none are enabled, or asta is not authenticated: `asta auth status`) and stop.
    invoke it (for example `/wh:asta paper-finder` or `/wh:asta theorizer`).
 2b. Otherwise, if `$ARGUMENTS` is a non-empty INTENT (a task, not a service name),
    treat it as the intent and go to step 4 to match it to a service.
-3. If `$ARGUMENTS` is empty: do NOT read the graph yet, and do NOT guess. ASK the
+3. If `$ARGUMENTS` is empty: do not read the graph yet, and do not guess. ask the
    user what they want to do FIRST, with AskUserQuestion: offer 2-4 concrete
    options drawn from the AVAILABLE services (for example "find papers on a
    topic", "look up a specific paper or its citations", "generate theories",

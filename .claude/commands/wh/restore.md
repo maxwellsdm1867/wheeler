@@ -110,7 +110,7 @@ inspecting `.wheeler/restore_log.jsonl` for details.
   (external references) are noted in `externally_rooted_paths` and in
   the restore log.
 - This command is deterministic: it shells out to a Typer command and
-  reports its output. Do NOT add extra graph-mutation tools to the
+  reports its output. Do not add extra graph-mutation tools to the
   allowed-tools list. Restore-verify must not write to the user's live
   namespace.
 
