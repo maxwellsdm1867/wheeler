@@ -193,3 +193,59 @@ class TestDocumentationMatchesReality:
                 if fn is not None and not getattr(fn, "_wheeler_logged", False):
                     unlogged.append(f"{module_name}.{tool.name}")
         assert unlogged == [], f"tools missing @_logged: {unlogged}"
+
+
+# --- Tool annotations: the host reads these, so a missing one is a behaviour change ---
+#
+# Claude Code parallelises calls marked readOnlyHint and treats destructiveHint
+# as a reason to confirm. An unannotated tool falls back to the most cautious
+# reading (may write, may destroy), which serialises reads and over-prompts.
+
+DESTRUCTIVE_TOOLS = {"delete_node", "unlink_nodes", "execute_merge", "graph_consistency_check"}
+ALWAYS_LOADED_TOOLS = {"graph_context", "search_context", "show_node"}
+
+
+async def _all_tools():
+    import importlib
+
+    out = []
+    for module_path, _ in SERVERS:
+        mod = importlib.import_module(module_path)
+        out += [(module_path, t) for t in await mod.mcp.list_tools()]
+    return out
+
+
+@pytest.mark.asyncio
+async def test_every_tool_declares_annotations():
+    missing = [f"{m}.{t.name}" for m, t in await _all_tools()
+               if t.annotations is None or t.annotations.readOnlyHint is None]
+    assert missing == [], f"tools without readOnlyHint: {missing}"
+
+
+@pytest.mark.asyncio
+async def test_query_server_tools_are_all_read_only():
+    wrong = [t.name for m, t in await _all_tools()
+             if m == "wheeler.mcp_query" and not t.annotations.readOnlyHint]
+    assert wrong == []
+
+
+@pytest.mark.asyncio
+async def test_mutation_tools_are_never_marked_read_only():
+    wrong = [t.name for m, t in await _all_tools()
+             if m == "wheeler.mcp_mutations" and t.annotations.readOnlyHint]
+    assert wrong == []
+
+
+@pytest.mark.asyncio
+async def test_destructive_set_is_exact():
+    """Adding a tool that deletes must be a deliberate edit to this set."""
+    marked = {t.name for _, t in await _all_tools() if t.annotations.destructiveHint}
+    assert marked == DESTRUCTIVE_TOOLS
+
+
+@pytest.mark.asyncio
+async def test_always_load_set_is_exact():
+    """alwaysLoad costs context on every session; growing the set is a decision."""
+    marked = {t.name for _, t in await _all_tools()
+              if (t.meta or {}).get("anthropic/alwaysLoad")}
+    assert marked == ALWAYS_LOADED_TOOLS

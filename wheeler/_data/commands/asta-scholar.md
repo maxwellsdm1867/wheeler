@@ -31,7 +31,7 @@ Semantic Scholar has five sub-queries. The ingest auto-detects which one from th
 
 ## Always request corpusId
 
-`corpusId` is NOT in the Semantic Scholar default field set: it only appears when you ask for it. Dedupe across Paper Finder, Theorizer, and Semantic Scholar keys on `corpus_id`, so you MUST request it in every call, for example `--fields corpusId,title,authors,year,venue,citationCount`. Without it, papers will not match across services. snippet-search already returns `corpusId`, but keep the field list explicit for the others.
+`corpusId` is not in the Semantic Scholar default field set: it only appears when you ask for it. Dedupe across Paper Finder, Theorizer, and Semantic Scholar keys on `corpus_id`, so you must request it in every call, for example `--fields corpusId,title,authors,year,venue,citationCount`. Without it, papers will not match across services. snippet-search already returns `corpusId`, but keep the field list explicit for the others.
 
 ## Choose the sub-query, run it, and ingest
 
@@ -39,7 +39,7 @@ Pick at most one link target: the Question (`Q-...`) or Plan (`PL-...`) this que
 
 ### Citations (build the citation graph)
 
-The TARGET paper being cited is the CLI argument, NOT in the output. Pass it to the ingest with `--target` (a `corpus_id` or a `P-` id) so the citing papers link `CITES` it:
+The target paper being cited is the CLI argument, not in the output. Pass it to the ingest with `--target` (a `corpus_id` or a `P-` id) so the citing papers link `CITES` it:
 
 ```
 asta papers citations <paperId-or-DOI> --fields corpusId,title,authors,year,venue,citationCount --limit <N> > /tmp/asta-s2.json
@@ -86,7 +86,7 @@ This writes a failed Execution (status "failed", the reason in custom_error) wir
 
 ## Wire semantics to the existing graph
 
-The ingest is structurally complete (each result `USED` the request inputs, snippet Findings `WAS_GENERATED_BY` the run and `APPEAR_IN` their papers, and a citations run wired the `CITES` edges to the `--target`). It does NOT connect the new papers and snippet Findings to what was ALREADY in the graph, because that is a judgment call (compare the new records against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest, lightly:
+The ingest is structurally complete (each result `USED` the request inputs, snippet Findings `WAS_GENERATED_BY` the run and `APPEAR_IN` their papers, and a citations run wired the `CITES` edges to the `--target`). It does not connect the new papers and snippet Findings to what was already in the graph, because that is a judgment call (compare the new records against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest, lightly:
 
 1. Read the new Paper and Finding ids from the ingest report. Read the existing graph with `mcp__wheeler_query__query_open_questions` (open Questions these papers or snippets might bear on) and `mcp__wheeler_query__query_findings` (existing results a new paper might cite or relate to), and `mcp__wheeler_core__search_context` on the topic.
 2. Identify the edges between NEW records and EXISTING nodes: a new Paper or snippet Finding `RELEVANT_TO` an open Question it addresses; a new Paper `CITES` an existing Paper or Finding where the citation is real and known.

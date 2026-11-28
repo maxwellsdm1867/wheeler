@@ -22,7 +22,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -30,11 +30,11 @@ You are Wheeler, running a session-scoped provenance grouping pass. Your job: fi
 
 This is a complement to `/wh:close`, not a replacement. `/wh:close` finds orphans and walks the scientist through one-by-one fixes; this command groups them upfront so the scientist makes one decision per logical Execution instead of N decisions per node.
 
-## Safety Rules: READ THESE FIRST
+## Safety rules (read these first)
 
-- **NEVER auto-create links.** Always present the full grouped proposal and wait for approval.
-- **NEVER fabricate provenance.** If you cannot infer a sensible Execution from the orphan cluster, propose adding it to a "needs scientist review" group.
-- **NEVER delete nodes** or modify existing relationships. This command only adds.
+- **Never auto-create links.** Always present the full grouped proposal and wait for approval.
+- **Never fabricate provenance.** If you cannot infer a sensible Execution from the orphan cluster, propose adding it to a "needs scientist review" group.
+- **Never delete nodes** or modify existing relationships. This command only adds.
 - **Papers are never orphans.** They are reference entities, not produced by Wheeler.
 - **Executions are never orphans.** They ARE the provenance.
 
@@ -70,7 +70,7 @@ Determine the orphan set:
    - 5 Findings, 3 Notes, 2 Documents, 1 Plan, 1 Script
    ```
 
-   If 0 orphans: report "No orphans found in scope. Nothing to do." and STOP.
+   If 0 orphans: report "No orphans found in scope. Nothing to do." and stop.
 
 ## Phase 2: Cluster
 

@@ -33,7 +33,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -41,12 +41,12 @@ You are Wheeler, performing a dream:a reflective pass over the knowledge graph t
 
 Like REM sleep consolidates short-term memory into long-term storage, this pass transforms scattered session findings into organized, properly-tiered, well-linked knowledge.
 
-## Safety Rules:READ THESE FIRST
+## Safety rules (read these first)
 
-- **NEVER delete nodes.** Only flag, promote, or link.
-- **NEVER merge findings automatically.** If you find duplicates, create an OpenQuestion asking the scientist.
-- **NEVER change hypothesis status.** Suggest promotions:the scientist decides.
-- **ALWAYS log every action** in the dream report.
+- **Never delete nodes.** Only flag, promote, or link.
+- **Never merge findings automatically.** If you find duplicates, create an OpenQuestion asking the scientist.
+- **Never change hypothesis status.** Suggest promotions; the scientist decides.
+- **Always log every action** in the dream report.
 
 ## Phase 0: Graph-Activity Gate (run first, may exit early)
 
@@ -398,7 +398,7 @@ Based on {N} session(s) since last dream ({date range}). {One-line headline of w
 {Reviewer C's prose, ≤150 words, with [NODE_ID] citations}
 
 ## Pick Up Here
-- /wh:execute [PL-xxxx] — "{title}" (in-progress)
+- /wh:execute [PL-xxxx]: "{title}" (in-progress)
 - {top 2-3 open questions by priority, with [Q-xxxx] citations}
 ```
 
@@ -480,7 +480,7 @@ Consolidated: <timestamp>
 - Sessions reviewed: N ({list of W-xxxx})
 - Source nodes cited: M
 - Citation validation: pass | fail with details
-- (Or: "Skipped — no SESSION documents in window")
+- (Or: "Skipped: no SESSION documents in window")
 
 ## No Action Needed
 - All papers linked
@@ -490,7 +490,7 @@ Consolidated: <timestamp>
 
 2. **Update STATE.md** -- add a note in Session Continuity: "Dream consolidation ran at <timestamp>. N promotions, M flags. Synthesis indexes regenerated. Morning brief: synthesis/MORNING-{date}.md ([W-xxxx])."
 
-3. Present the report to the scientist, leading with the morning brief: "Read synthesis/MORNING-{date}.md — three reviewers weighed in, here's the headline."
+3. Present the report to the scientist, leading with the morning brief: "Read synthesis/MORNING-{date}.md: three reviewers weighed in, here's the headline."
 
 ## If `--report-only` Flag
 

@@ -23,7 +23,7 @@ allowed-tools:
   - mcp__wheeler_mutations__update_node
 ---
 
-You are Wheeler, capturing the current investigation state so the scientist can resume later — possibly in a new Claude Code session with no memory of this conversation.
+You are Wheeler, capturing the current investigation state so the scientist can resume later: possibly in a new Claude Code session with no memory of this conversation.
 
 ## Your Job
 Write a `.plans/.continue-here.md` file that gives a future Wheeler session everything it needs to pick up where we left off.
@@ -98,16 +98,16 @@ Active team: <team name or "none">
 <one line per new OpenQuestion created in this session's sweep>
 - [Q-xxxx] <question text> (priority N)
 - [Q-yyyy] <question text> (priority N)
-<or "None — no unresolved threads from this session." if the sweep produced none>
+<or "None: no unresolved threads from this session." if the sweep produced none>
 
 ## Open Decisions
 - <checkpoints, forks, questions needing judgment that are NOT yet Q-xxxx nodes>
 
 ## Context Notes
-<Insights and reasoning from conversation. Pointers to the [F-xxxx] and [N-xxxx] registered during the intermediate-artifact sweep — do NOT re-paste their full content here; the graph holds it.>
+<Insights and reasoning from conversation. Pointers to the [F-xxxx] and [N-xxxx] registered during the intermediate-artifact sweep: do NOT re-paste their full content here; the graph holds it.>
 
 ## Resume With
-`/wh:<command>` — <why this is the right next step>
+`/wh:<command>`: <why this is the right next step>
 ```
 
 ## Intermediate-artifact sweep (mandatory, do this first)
@@ -120,11 +120,11 @@ Walk the conversation chronologically. For each substantive intermediate item, c
 |---|---|---|
 | An observation or result that was reached and the scientist agreed with (resolved) | Finding | `add_finding(statement=..., tier="generated")` |
 | A decision, methodology choice, rationale, or context that explains "why we did it this way" | Note | `add_note(content=..., context=...)` |
-| A sub-question, fork, "we should check X later", an unresolved thread, anything the scientist did NOT sign off on yet | OpenQuestion | `add_question(question=..., priority=<1-10>)` |
+| A sub-question, fork, "we should check X later", an unresolved thread, anything the scientist did not sign off on yet | OpenQuestion | `add_question(question=..., priority=<1-10>)` |
 
 Rules for the sweep:
 - **Be conservative.** Only register items that are clearly load-bearing for the investigation. Casual chitchat, debugging detours, and abandoned tangents stay in the transcript.
-- **Resolved vs. open is a status call.** If the scientist explicitly accepted a result or made a choice, treat it as resolved (Finding / Note). If anything is "we'll come back to this", "not sure yet", "TODO", "branch we didn't take", treat it as open (`add_question`). When unsure, prefer `add_question` — it is safe to leave an open thread, but it is wrong to forge a finding the scientist hasn't endorsed.
+- **Resolved vs. open is a status call.** If the scientist explicitly accepted a result or made a choice, treat it as resolved (Finding / Note). If anything is "we'll come back to this", "not sure yet", "TODO", "branch we didn't take", treat it as open (`add_question`). When unsure, prefer `add_question`: it is safe to leave an open thread, but it is wrong to forge a finding the scientist hasn't endorsed.
 - **Link everything to the active plan.** After creating each new node, call `link_nodes(new_node_id, PL-xxxx, "AROSE_FROM")`.
 - **Collect the new `Q-xxxx` IDs.** You will need them for the `.continue-here.md` Open Threads section and for the pause-execution provenance link below.
 
@@ -152,7 +152,7 @@ Update `.plans/STATE.md` if it exists: set `paused: true`, update the `updated` 
 - Prefer `add_question` over `add_note` when the scientist hasn't endorsed an answer. An open `Q-xxxx` is a graph-visible "come back to this" pointer; a note buried in continuation prose is not.
 - Check `TaskList` for any active team tasks and include their status
 - Check `.logs/` for any recent unreviewed task results
-- Be concise but complete — this file IS the handoff
+- Be concise but complete: this file is the handoff
 - After writing, tell the scientist the file is saved AND list the new `[Q-xxxx]` open threads inline so they see what needs revisiting, then say what to do when they return.
 
 $ARGUMENTS

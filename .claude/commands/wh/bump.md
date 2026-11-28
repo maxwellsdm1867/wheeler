@@ -92,7 +92,7 @@ In `README.md`, add a new `<details>` block at the TOP of the What's New section
 
 ```html
 <details>
-<summary><b>vX.Y.Z</b> (YYYY-MM-DD) — Short tagline</summary>
+<summary><b>vX.Y.Z</b> (YYYY-MM-DD): Short tagline</summary>
 
 - **Feature**: Description.
 - **Feature**: Description.
@@ -130,20 +130,20 @@ git add -A
 git commit -m "Bump version to vX.Y.Z"
 ```
 
-Do NOT create a local tag with `git tag` and do NOT push tags. The `release.yml` workflow creates the GitHub release (and underlying tag) on the remote when the version-bump commit lands on `main`. A local tag would race with that and you'd end up rejecting the workflow's push.
+Do not create a local tag with `git tag` and do not push tags. The `release.yml` workflow creates the GitHub release (and underlying tag) on the remote when the version-bump commit lands on `main`. A local tag would race with that and you'd end up rejecting the workflow's push.
 
 ## Step 8: Push and watch the release pipeline
 
 Tell the scientist: "Version bumped. Run `git push origin main` to ship." Then describe what happens next so they know what to expect:
 
 1. `git push origin main` triggers two workflows:
-   - **Auto-release on version bump** (`release.yml`) — reads `RELEASE_PAT` and runs `gh release create vX.Y.Z`. Because it uses the PAT (not the default `GITHUB_TOKEN`), the resulting `release: published` event propagates to downstream workflows.
-   - **Publish** (`publish.yml`) on the push event — builds the wheel and uploads to TestPyPI as a dry run.
+   - **Auto-release on version bump** (`release.yml`): reads `RELEASE_PAT` and runs `gh release create vX.Y.Z`. Because it uses the PAT (not the default `GITHUB_TOKEN`), the resulting `release: published` event propagates to downstream workflows.
+   - **Publish** (`publish.yml`) on the push event: builds the wheel and uploads to TestPyPI as a dry run.
 2. The `release: published` event fires a second **Publish** run targeting real PyPI. That run pauses at the `pypi` environment waiting for reviewer approval.
 3. Direct them to `https://github.com/maxwellsdm1867/wheeler/actions` (or the run URL they can see in `gh run list --workflow publish.yml --event release --limit 1`). They click "Review deployments" → tick `pypi` → "Approve and deploy". Within ~10 seconds the wheel hits `pypi.org/project/wheeler/`.
 4. End-to-end verification (optional): a fresh `uvx wheeler --version` in an isolated `UV_CACHE_DIR` should print the new version.
 
-The only manual step in this pipeline is the one approval click. If the approval gate is undesirable for a release, the `pypi` environment's "Required reviewers" rule can be removed in repo settings — but keep it on for safety, especially for major versions.
+The only manual step in this pipeline is the one approval click. If the approval gate is undesirable for a release, the `pypi` environment's "Required reviewers" rule can be removed in repo settings: but keep it on for safety, especially for major versions.
 
 ## Troubleshooting the pipeline
 
@@ -157,7 +157,7 @@ The only manual step in this pipeline is the one approval click. If the approval
 - Never rewrite prose. Only change version numbers, counts, and add the new changelog entry.
 - If a count hasn't changed, don't touch it.
 - If you're unsure whether something should be updated, ask.
-- The `wheeler/__init__.py` reads version from package metadata via `importlib.metadata`. Do NOT edit it. The version flows from `pyproject.toml` after `uv sync` or `pip install -e .`, which is why Step 6.5 above is mandatory.
+- The `wheeler/__init__.py` reads version from package metadata via `importlib.metadata`. Do not edit it. The version flows from `pyproject.toml` after `uv sync` or `pip install -e .`, which is why Step 6.5 above is mandatory.
 - Never `git tag` a release locally. The `release.yml` workflow creates the tag on the remote via `gh release create`.
 
 $ARGUMENTS

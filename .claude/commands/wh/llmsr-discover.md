@@ -82,9 +82,9 @@ The spec is the one thing that has to be WRITTEN. Three ways to get one, in orde
 
 The recipe decides ONE thing: what a good fit means. `pooled` (one theta for everything), `refit_per_group` (one theta per cell, the form judged on the vector), `transfer` (extract on A, refit and score on B), `shape_only` (a nuisance gain and offset regressed out first), `chi_squared` (per-point sigma, which a 2-argument metric cannot express), `robust` (Huber, for cells with artifacts), `torch_adam` / `numpy_adam` (the spec runs its own optimizer). `docs/llmsr-spec-cookbook.md` is the long form.
 
-**Read the door before offering a recipe.** By default Wheeler scores through its own fit seam and NEVER calls the spec's `evaluate`; `--use-spec-evaluate` takes the other door, and then the spec owns the loss and the optimizer. Every recipe declares which door it needs, and `wheeler llmsr recipes` reports it. Never turn that flag on without saying what it changes, and never infer it from the spec text.
+**Read the door before offering a recipe.** By default Wheeler scores through its own fit seam and never calls the spec's `evaluate`; `--use-spec-evaluate` takes the other door, and then the spec owns the loss and the optimizer. Every recipe declares which door it needs, and `wheeler llmsr recipes` reports it. Never turn that flag on without saying what it changes, and never infer it from the spec text.
 
-Say the second half of what it changes: through that door the spec's loss is NOT the metric you declared, and nothing checks that they agree (a stock recipe minimizes MSE whatever `--metric` says). So the run's own numbers travel under the spec's name, `spec:<evaluate>`, and `best.json` gains a `scored_metric` block saying so. The declared metric still appears, in the `metrics` block, where Wheeler's fit seam computed it. When you report a number, use the name `best.json` gives it.
+Say the second half of what it changes: through that door the spec's loss is not the metric you declared, and nothing checks that they agree (a stock recipe minimizes MSE whatever `--metric` says). So the run's own numbers travel under the spec's name, `spec:<evaluate>`, and `best.json` gains a `scored_metric` block saying so. The declared metric still appears, in the `metrics` block, where Wheeler's fit seam computed it. When you report a number, use the name `best.json` gives it.
 
 **Show the assembled spec to the scientist before running.** Two things are theirs to fix, and both matter more than any flag:
 
@@ -114,14 +114,14 @@ This prints the `run_dir`, the resolved `score_keys` (one per (dataset, group) u
 
 The loop is: `wheeler llmsr prompt` gives the best-so-far skeletons and the bookkeeping (`island_id`, `version_generated`) plus which table to show the generator (`seed_from`); the generator writes ONE equation function BODY (only the indented lines, using the input arrays, `params[...]`, and `np`); `wheeler llmsr submit` fits the constants and scores it (lower metric is better); repeat, building on the best so far. Run about 25 to 40 rounds, or until the metric stops improving.
 
-The objective is the TRUE equation, not the lowest error. Tell the generator two rules: prefer the SIMPLEST physical form that fits well (a compact mechanistic form beats a longer polynomial that scores marginally better, the polynomial is usually fitting noise, not physics); and on real (noisy) data there is a NOISE FLOOR the metric cannot drop below, so stop once a simple form reaches it and do NOT keep adding terms to push the metric toward zero (going below the floor overfits the noise and destroys out-of-domain generalization). A neural network or a high-order polynomial would fit better and discover nothing.
+The objective is the TRUE equation, not the lowest error. Tell the generator two rules: prefer the SIMPLEST physical form that fits well (a compact mechanistic form beats a longer polynomial that scores marginally better, the polynomial is usually fitting noise, not physics); and on real (noisy) data there is a NOISE FLOOR the metric cannot drop below, so stop once a simple form reaches it and do not keep adding terms to push the metric toward zero (going below the floor overfits the noise and destroys out-of-domain generalization). A neural network or a high-order polynomial would fit better and discover nothing.
 
 - If generator is `claude` (default): spawn ONE sub-agent with the `Task` tool, model Opus 4.8, giving it the `run_dir`, the exact CLI commands, the physical meaning of the inputs and target (from the spec docstring), and the budget. Instruct it to drive the prompt then propose then submit loop itself and to report the lowest metric and the body that produced it. This keeps the search's many CLI calls out of your context.
 - If generator is `codex`: for each round, run `wheeler llmsr prompt --run <run_dir>`, pass the `prompt` field to `codex` (it owns its auth and model), take back one equation body, strip any markdown fences or prose so only the function body remains, write it to a file, and `wheeler llmsr submit --run <run_dir> --body-file <f> --island-id <i> --version-generated <v>`.
 
 ### Where is it up to
 
-`wheeler llmsr status --run <run_dir>` is safe to call mid-run: it only reads. Poll it between generator rounds, and ALWAYS run it when the scientist asks where things are rather than guessing from elapsed time.
+`wheeler llmsr status --run <run_dir>` is safe to call mid-run: it only reads. Poll it between generator rounds, and always run it when the scientist asks where things are rather than guessing from elapsed time.
 
 Report three fields verbatim:
 
@@ -184,7 +184,7 @@ Pass `--used` the graph ids the run was built FROM: every Dataset id (all of the
 
 ## Wire semantics to the existing graph
 
-The ingest is STRUCTURALLY complete (the Script and Finding `USED` the data and `WAS_GENERATED_BY` the run). It does NOT connect the result to what was ALREADY in the graph, a judgment call that lives here. After ingest:
+The ingest is STRUCTURALLY complete (the Script and Finding `USED` the data and `WAS_GENERATED_BY` the run). It does not connect the result to what was already in the graph, a judgment call that lives here. After ingest:
 
 1. Read the new node ids from the report. Read the existing graph via `query_hypotheses`, `query_open_questions`, `query_findings`, and `search_context` on the request.
 2. Identify the edges between the new result and EXISTING nodes: the discovered-equation Finding `SUPPORTS` or `CONTRADICTS` an existing Hypothesis about the functional form (for example a hypothesis that growth is Monod-like, or that damping is cubic); the Finding is `RELEVANT_TO` the open Question it addresses.

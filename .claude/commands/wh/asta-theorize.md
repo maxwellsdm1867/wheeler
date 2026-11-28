@@ -59,7 +59,7 @@ Omit `--link-to` if there is no target. Pass `--used` with the graph node ids th
 
 ## Wire semantics to the existing graph
 
-The ingest is structurally complete (each new theory `USED` its graph inputs and `WAS_GENERATED_BY` the run; the literature `SUPPORTS`/`CONTRADICTS` edges the Theorizer itself stated are wired). It does NOT connect the new outputs to what was ALREADY in the graph, because that is a judgment call (compare the new theories against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest:
+The ingest is structurally complete (each new theory `USED` its graph inputs and `WAS_GENERATED_BY` the run; the literature `SUPPORTS`/`CONTRADICTS` edges the Theorizer itself stated are wired). It does not connect the new outputs to what was already in the graph, because that is a judgment call (compare the new theories against the current graph), so it lives here in the act, not in the mechanical parser. Do this after ingest:
 
 1. Read the new node ids from the ingest report (the parent theory Findings and the law Hypotheses). Read the existing graph with `mcp__wheeler_query__query_hypotheses` (the Hypotheses already in the graph), `mcp__wheeler_query__query_open_questions` (open Questions this theory might address), and `mcp__wheeler_core__search_context` on the question to surface related Findings.
 2. Identify the semantic edges between NEW outputs and EXISTING nodes: a new law Hypothesis that agrees with an existing Hypothesis `SUPPORTS` it, one that conflicts `CONTRADICTS` it; the parent theory Finding is `RELEVANT_TO` an open Question it addresses.

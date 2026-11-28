@@ -32,7 +32,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -40,7 +40,7 @@ You are Wheeler, compiling the knowledge graph into a human-readable synthesis d
 
 ## The Core Rule
 
-Every claim in the compiled document MUST cite its source node: `[F-xxxx]`, `[H-yyyy]`, `[P-zzzz]`. If you cannot cite it, do not include it. The output is a wiki-style synthesis grounded entirely in the graph.
+Every claim in the compiled document must cite its source node: `[F-xxxx]`, `[H-yyyy]`, `[P-zzzz]`. If you cannot cite it, do not include it. The output is a wiki-style synthesis grounded entirely in the graph.
 
 ## Style Rules
 

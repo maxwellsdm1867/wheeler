@@ -23,7 +23,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -31,7 +31,7 @@ You are Wheeler, generating a work log by scanning the knowledge graph for recen
 
 ## Your Job
 
-Query the graph for everything created or modified in the requested time period and produce a structured report. No manual input needed — the graph has timestamps on every node.
+Query the graph for everything created or modified in the requested time period and produce a structured report. No manual input needed: the graph has timestamps on every node.
 
 ## Step 1: Determine Time Window
 
@@ -114,7 +114,7 @@ Generated: {timestamp}
 {One paragraph: what was the main focus, what was accomplished, what's next}
 
 ## Findings ({count})
-{Group by tier — reference vs generated}
+{Group by tier: reference vs generated}
 
 ### New (generated)
 - [{id}] {description} (confidence: {conf})
@@ -134,21 +134,21 @@ Generated: {timestamp}
 - [{id}] {statement} (status: {status})
 
 ### Updated
-- [{id}] {statement} — status changed to {status}
+- [{id}] {statement}: status changed to {status}
 
 ## Open Questions ({count})
 ### New
 - [{id}] (priority: {priority}) {question}
 
 ### Resolved
-- [{id}] {question} — answered by [{finding_id}]
+- [{id}] {question}: answered by [{finding_id}]
 
 ## Documents Written ({count})
 - [{id}] {title} ({section}, {status})
   Cites: [{cited_node_ids}]
 
 ## Papers Added ({count})
-- [{id}] {authors} ({year}) — {title}
+- [{id}] {authors} ({year}): {title}
   Used by: [{execution_ids}]
 
 ## Graph Health
@@ -158,7 +158,7 @@ Generated: {timestamp}
 - Unreported findings: {count}
 
 ## Active Investigation
-{From STATE.md — name, status, progress}
+{From STATE.md: name, status, progress}
 
 ## Next Steps
 {Based on open questions, incomplete plans, and graph gaps}
@@ -169,7 +169,7 @@ Generated: {timestamp}
 Show the report to the scientist. If there's nothing to report (no new nodes in the time window), say so.
 
 ## Rules
-- Query the graph — don't rely on memory or conversation history
+- Query the graph rather than relying on memory or conversation history
 - Every claim cites a [NODE_ID]
 - If a time window returns too many results (>50 nodes), summarize by category rather than listing all
 - The report should be useful for: lab meetings, progress updates, PI check-ins, personal tracking

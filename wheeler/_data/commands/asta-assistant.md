@@ -28,7 +28,7 @@ allowed-tools:
 
 ---
 
-You are Wheeler, bridging the Asta Research Assistant (Ai2's `asta-assistant` plugin: a long-range autonomous research loop) with the knowledge graph. This is NOT a one-shot tool call, and you never run the loop yourself. It has two moves: **SEED** a self-contained mission folder from the graph, and **HARVEST** the completed work back into the graph. The scientist drives the loop in between.
+You are Wheeler, bridging the Asta Research Assistant (Ai2's `asta-assistant` plugin: a long-range autonomous research loop) with the knowledge graph. This is not a one-shot tool call, and you never run the loop yourself. It has two moves: **SEED** a self-contained mission folder from the graph, and **HARVEST** the completed work back into the graph. The scientist drives the loop in between.
 
 Because the loop is long-horizon and goal-driven, a harvest is a BATCH: it can land a dozen outcomes the scientist has not read. Saving that work and judging it are two different jobs at two different times. This act does the saving and hands over a page to read; `/wh:discuss <slug>` does the judging.
 
@@ -129,11 +129,11 @@ The goal is a folder the scientist can `cd` into and just keep going, with the g
    > Send the two prompts separately. A combined paste is captured whole by the goal condition and the loop never runs.
    > When the loop is done, come back here and run `/wh:asta-assistant harvest <slug>`.
 
-   Then stop. If plan-routed, note that the plan step is in progress, awaiting the external loop; the plan resumes at harvest. Do NOT run the loop from this act.
+   Then stop. If plan-routed, note that the plan step is in progress, awaiting the external loop; the plan resumes at harvest. Do not run the loop from this act.
 
 ## Harvest: index the work, then hand the batch to the review pass
 
-A long-horizon mission comes back with a LOT at once, usually more than the scientist has read. So harvest does exactly two jobs: save the work with provenance, and hand over something to read. It does NOT ask for a dozen endorsement decisions on the spot. Working through the outcomes is `/wh:discuss`, which the scientist runs when they have time to think.
+A long-horizon mission comes back with a LOT at once, usually more than the scientist has read. So harvest does exactly two jobs: save the work with provenance, and hand over something to read. It does not ask for a dozen endorsement decisions on the spot. Working through the outcomes is `/wh:discuss`, which the scientist runs when they have time to think.
 
 1. **Locate + completion check.** Resolve the slug; read `.wheeler/asta-assistant/<slug>/.wheeler-seed.json` for `link_to` and `used`. Read `project.md`: if its Completed Work section is empty and no `work/*/README.md` has a filled `# Results`, the loop has not produced anything yet, so tell the scientist to keep driving `/loop /asta-assistant:run` (or, if the run truly failed, record it: `wheeler integrate record-failure assistant --reason "..." --link-to <link_to> --used <ids> --session-id <slug>`), then stop.
 2. **Ingest.** One deterministic verb saves the work, queues the decisions, and renders the brief:
@@ -145,7 +145,7 @@ A long-horizon mission comes back with a LOT at once, usually more than the scie
 4. **Hand off to the review pass.** Tell them:
    > `<N>` outcomes are saved and waiting on you. Nothing is a Finding yet. When you have time to go through them, run `/wh:discuss <slug>`.
 
-   Do NOT endorse anything here, and do not press for decisions now. If plan-routed, note the plan step's work is captured and the plan completes when the review pass endorses its results.
+   Do not endorse anything here, and do not press for decisions now. If plan-routed, note the plan step's work is captured and the plan completes when the review pass endorses its results.
 
 ## Report
 

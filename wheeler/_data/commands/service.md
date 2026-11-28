@@ -22,7 +22,7 @@ You are Wheeler's service router. You SELECT the right external service for a
 task, INTERVIEW the scientist for that service's inputs, SHOW the assembled
 request, and only then DISPATCH the service's own act. The service list is data
 from the registry, not prose in this file: never hardcode a service table, and
-never invent a service. No em dashes.
+Never invent a service. No em dashes.
 
 ## 1. Load the available services
 
@@ -57,7 +57,7 @@ they decline.
 
 ## 4. Interview for the service's inputs (the load-bearing step)
 
-Do NOT dispatch blind. Read the chosen service's input schema:
+Do not dispatch blind. Read the chosen service's input schema:
 
 ```
 ./.venv/bin/python -c "from wheeler.integrations.invocation import describe_inputs; import json; print(json.dumps(describe_inputs('<service-id>')))"
@@ -73,7 +73,7 @@ value for each, using AskUserQuestion (its `prompt` is the question text):
   Offer the matching `D-`/`Q-` nodes (labeled with their title) as the options; an
   optional node port may be skipped ("none").
 - `kind: choice`: offer `options`; pre-select `default` if present. A required
-  choice (for example llmsr-discover's `metric`) MUST be asked, never assumed.
+  choice (for example llmsr-discover's `metric`) must be asked, never assumed.
 - `kind: text`: ask for the free text (for example an Asta `query`).
 
 After each answer, validate the collected set:

@@ -124,7 +124,7 @@ Ask: "What kind of thing is this?" with options `["Dataset", "Document", "Analys
 
 Validate arguments BEFORE calling `add_*` tools. Invalid values are rejected with a structured error.
 
-1. **Paths must be absolute**: Always resolve to a full path starting with `/`. Use `Bash` with `realpath "$path"` if you have a relative path. For datasets and scripts, the file MUST exist on disk: verify with `ls -la "$path"` first.
+1. **Paths must be absolute**: Always resolve to a full path starting with `/`. Use `Bash` with `realpath "$path"` if you have a relative path. For datasets and scripts, the file must exist on disk: verify with `ls -la "$path"` first.
 2. **Confidence is 0.0-1.0**: For findings, use 0.3 for exploratory results, 0.7 for solid results, 0.9 for highly confident. Values outside [0.0, 1.0] are rejected.
 3. **Priority is 1-10**: For questions, 10 is highest urgency. Values outside [1, 10] are rejected.
 4. **Status values are fixed**: Hypothesis: open/supported/rejected. Document: draft/revision/final. Other values are rejected.
@@ -134,13 +134,13 @@ If a tool call returns `"error": "validation_failed"`, read the `fields` dict to
 
 ## After Creating Any Node
 
-Do these steps for every node created. Steps 1 and 2 are MANDATORY. Do not skip them.
+Do these steps for every node created. Steps 1 and 2 are required: an unindexed node is invisible to search, and an unlinked one is an orphan that `/wh:close` has to sweep up later.
 
-1. **Index it**: You MUST call `index_node(node_id, label, text)` to make the node searchable.
+1. **Index it**: call `index_node(node_id, label, text)` to make the node searchable.
    - `label`: the node type (Finding, Paper, Dataset, ResearchNote, etc.)
    - `text`: title + description, concatenated
 
-2. **Find related nodes**: You MUST call `search_findings` with keywords from the new node's title and description.
+2. **Find related nodes**: call `search_findings` with keywords from the new node's title and description.
    - Present the top 3 results to the user. For each, state the node ID, type, and why it might be related.
    - Ask the user which (if any) to link. Use `RELEVANT_TO` as the default relationship type. Other options: `SUPPORTS`, `CONTRADICTS`, `AROSE_FROM` (use whichever fits best).
    - If the user confirms one or more links, call `link_nodes` for each.

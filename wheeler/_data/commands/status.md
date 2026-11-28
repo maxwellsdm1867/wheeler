@@ -22,7 +22,7 @@ allowed-tools:
 
 ## Connectivity Check
 Before proceeding: call `graph_health`. If it returns `"status": "offline"`,
-STOP. Tell the user Neo4j is not running and provide the remediation steps
+stop. Tell the user Neo4j is not running and provide the remediation steps
 from the error response. Offer to retry after they start it. Do not continue
 with other work.
 
@@ -33,7 +33,7 @@ Show the current state of everything and suggest what to do next.
 Read `~/.cache/wheeler/version-check.json` if it exists. If `update_available` is true, show a banner at the top of the output:
 
 ```
-⬆ Wheeler X.Y.Z available (you have A.B.C) — run /wh:update
+⬆ Wheeler X.Y.Z available (you have A.B.C): run /wh:update
 ```
 
 ## Step 0b: Query graph for all plans (graph-first)
@@ -42,8 +42,8 @@ Call `query_plans()` (all statuses) and group results by status. This is the aut
 ## Step 1: Investigation Status
 From the graph query results, show:
 - Plans by status: in-progress, approved (ready to execute), draft (needs review), completed
-- `.continue-here.md` — paused work from a previous session (auxiliary narrative)
-- `*-CONTEXT.md` — discussions that haven't been planned yet
+- `.continue-here.md`: paused work from a previous session (auxiliary narrative)
+- `*-CONTEXT.md`: discussions that haven't been planned yet
 
 ## Step 2: Task Status
 
@@ -63,12 +63,12 @@ If no team tasks found, check `.logs/`:
 
 ## Step 3: Graph Status
 Use wheeler MCP tools:
-- `graph_status` — node counts by type
-- `query_findings` — 5 most recent findings with confidence scores
-- `query_open_questions` — top 5 open questions by priority
-- `graph_gaps` — unsupported hypotheses, unlinked questions
-- `detect_stale` — analyses with changed scripts
-- `query_review_queue` — results a service harvest landed that nobody has read yet. This one is easy to lose track of: the work is paid for and sitting in the graph, unjudged. Report it per batch (`<N> undiscussed from <batch>`) whenever it is non-empty.
+- `graph_status`: node counts by type
+- `query_findings`: 5 most recent findings with confidence scores
+- `query_open_questions`: top 5 open questions by priority
+- `graph_gaps`: unsupported hypotheses, unlinked questions
+- `detect_stale`: analyses with changed scripts
+- `query_review_queue`: results a service harvest landed that nobody has read yet. This one is easy to lose track of: the work is paid for and sitting in the graph, unjudged. Report it per batch (`<N> undiscussed from <batch>`) whenever it is non-empty.
 
 ## Step 4: Present and Route
 
@@ -92,15 +92,15 @@ This is a scannable status board, so follow the **action-prompt labeling rule** 
 
 | Situation | Suggest |
 |-----------|---------|
-| STATE.md says `paused: true` | `/wh:resume` — pick up paused work |
-| `.continue-here.md` exists | `/wh:resume` — pick up paused work |
-| Active team with completed tasks | `/wh:reconvene` — review team results |
-| Unreviewed headless task logs | `/wh:reconvene` — review results |
-| `query_review_queue` non-empty | `/wh:discuss <batch>` — work down the undiscussed results |
-| CONTEXT.md without matching plan | `/wh:plan` — plan the discussed investigation |
-| Approved plan not yet executed | `/wh:execute` or `/wh:handoff` — start execution |
+| STATE.md says `paused: true` | `/wh:resume`: pick up paused work |
+| `.continue-here.md` exists | `/wh:resume`: pick up paused work |
+| Active team with completed tasks | `/wh:reconvene`: review team results |
+| Unreviewed headless task logs | `/wh:reconvene`: review results |
+| `query_review_queue` non-empty | `/wh:discuss <batch>`: work down the undiscussed results |
+| CONTEXT.md without matching plan | `/wh:plan`: plan the discussed investigation |
+| Approved plan not yet executed | `/wh:execute` or `/wh:handoff`: start execution |
 | Flagged checkpoints | Present inline for quick decisions |
-| No active work, graph has gaps | `/wh:plan` — start new investigation |
+| No active work, graph has gaps | `/wh:plan`: start new investigation |
 | Everything clean | "All caught up. What do you want to explore?" |
 
 Format as a compact summary, not a wall of text.

@@ -43,7 +43,7 @@ Branch on the answer. If "New project", continue with **Path A** below. If "Rest
 ### Step A1: Check existing state
 
 - If `wheeler.yaml` exists in the current directory, warn the scientist and offer to reconfigure or abort.
-- Note the current working directory — this is the project root.
+- Note the current working directory: this is the project root.
 
 ### Step A2: Project description
 
@@ -54,18 +54,18 @@ Store as `project.name` (short label, extracted from the description) and `proje
 
 ### Step A3: Path discovery
 
-Use `wheeler/scaffold.py`'s `detect_project_dirs()` logic — scan the project root for common directory names (scripts/, src/, data/, figures/, docs/, results/, analysis/, etc.).
+Use `wheeler/scaffold.py`'s `detect_project_dirs()` logic: scan the project root for common directory names (scripts/, src/, data/, figures/, docs/, results/, analysis/, etc.).
 
 For each of the 5 path categories (code, data, results, figures, docs):
 - If matching directories were found, suggest them as options using AskUserQuestion
 - Always include "Create ./<category>/" and "Skip" as options
 - Let the scientist pick, modify, or provide custom paths
-- Paths can be **anywhere** — local, external drive, network mount, shared NAS. Wheeler doesn't care where files physically live. Examples:
+- Paths can be **anywhere**: local, external drive, network mount, shared NAS. Wheeler doesn't care where files physically live. Examples:
   - `data/` (local, relative)
   - `/Volumes/LabNAS/recordings/` (network mount)
   - `/shared/lab/analysis-tools/` (shared code)
   - `~/datasets/project-x/` (home directory)
-- Wheeler never copies or moves files — it just tracks where they are. The graph stores the path as-is and validates with hashes.
+- Wheeler never copies or moves files: it just tracks where they are. The graph stores the path as-is and validates with hashes.
 
 ### Step A4: Create the file system
 
@@ -74,11 +74,11 @@ This step sets up the file system.
 
 - Create any directories the scientist chose that don't exist yet
 - Always create these Wheeler-managed directories:
-  - `knowledge/` — graph node metadata (JSON, the index)
-  - `.notes/` — research notes written by the scientist (markdown)
-  - `.plans/` — investigation state, plans, summaries
-  - `.logs/` — headless task output
-  - `.wheeler/` — internal data (embeddings, etc.)
+  - `knowledge/`: graph node metadata (JSON, the index)
+  - `.notes/`: research notes written by the scientist (markdown)
+  - `.plans/`: investigation state, plans, summaries
+  - `.logs/`: headless task output
+  - `.wheeler/`: internal data (embeddings, etc.)
 - Create `.plans/STATE.md` with the initial template:
 
 ```markdown
@@ -94,7 +94,7 @@ paused: false
 # Wheeler State
 
 ## Active Investigation
-None — run /wh:discuss to start.
+None: run /wh:discuss to start.
 
 ## Graph Snapshot
 (populated after graph connection)
@@ -113,7 +113,7 @@ None
 
 ### Step A5: Write config
 
-Derive a database name from the project name — lowercase, hyphens replaced with underscores, prefixed with `wh_` (e.g., project "RGC-SRM" becomes database `wh_rgc_srm`). This gives each project its own isolated graph.
+Derive a database name from the project name: lowercase, hyphens replaced with underscores, prefixed with `wh_` (e.g., project "RGC-SRM" becomes database `wh_rgc_srm`). This gives each project its own isolated graph.
 
 Write `wheeler.yaml` with:
 ```yaml
@@ -139,7 +139,7 @@ Plus default sections for workspace and models. The neo4j URI, username, and pas
   ```
   docker run -d --name neo4j -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/research-graph neo4j:5
   ```
-  Then re-run `/wh:init` or `/wh:status` once it's up. Do NOT silently proceed — the graph is essential for Wheeler to work properly.
+  Then re-run `/wh:init` or `/wh:status` once it's up. Do not proceed silently: the graph is essential for Wheeler to work properly.
 - If **connected**: run `init_schema` to apply constraints and indexes.
 - Tell the scientist about Neo4j Browser captions (one-time setup):
   ```
@@ -158,17 +158,17 @@ Show a table summarizing:
 - Project name and description
 - Configured paths (with indicators for which exist vs. which were created)
 - Wheeler file system:
-  - `knowledge/` — graph metadata (JSON). The index that connects everything.
-  - `.notes/` — your research notes (markdown). Real writing, not data structures.
-  - `.plans/` — investigation state and plans
-  - `.logs/` — output from independent work
-  - Graph — connected / offline (either is fine, knowledge/ works without it)
+  - `knowledge/`: graph metadata (JSON). The index that connects everything.
+  - `.notes/`: your research notes (markdown). Real writing, not data structures.
+  - `.plans/`: investigation state and plans
+  - `.logs/`: output from independent work
+  - Graph: connected / offline (either is fine, knowledge/ works without it)
 - Graph status (connected/offline, schema applied, initial question seeded)
 - Next step: suggest `/wh:discuss` to start the investigation
 
-Briefly explain: "Graph metadata lives in `knowledge/` as JSON — that's the index. Your actual writing (notes, drafts) lives as markdown files in `.notes/` and your docs directory. The graph connects things; the files are the real artifacts."
+Briefly explain: "Graph metadata lives in `knowledge/` as JSON: that's the index. Your actual writing (notes, drafts) lives as markdown files in `.notes/` and your docs directory. The graph connects things; the files are the real artifacts."
 
-Keep the tone conversational. This is the scientist's first interaction with Wheeler — make it welcoming.
+Keep the tone conversational. This is the scientist's first interaction with Wheeler: make it welcoming.
 
 End of Path A. Do not continue into Path B.
 

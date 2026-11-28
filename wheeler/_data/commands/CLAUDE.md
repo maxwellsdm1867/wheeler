@@ -80,11 +80,11 @@ Tool access is the primary enforcement mechanism:
 
 Every act that holds a conversation with the scientist interacts with the graph in four ways: READ, CREATE, UPDATE, and (rarely) DELETE. The act prompt must be explicit about *when* each happens. Intermediate artifacts and state changes that aren't pinned to the graph during the session evaporate when the conversation ends.
 
-### READ — at the start, to ground the conversation
+### READ: at the start, to ground the conversation
 
 Before asking the scientist anything substantive, call `search_context` or `graph_context` with the topic in `$ARGUMENTS`. Post a one-line preamble: `Graph has [F-xxxx] "label", [H-yyyy] "label" | Gaps: ...`. This shapes every subsequent question. Re-query only when the topic pivots.
 
-### CREATE — as artifacts emerge, or at an explicit end-of-session sweep
+### CREATE: as artifacts emerge, or at an explicit end-of-session sweep
 
 Conversational acts produce three classes of intermediate artifacts:
 - A result the scientist endorsed (evidence-grounded) → `add_finding` (`F-xxxx`)
@@ -95,7 +95,7 @@ Conservative rule: prefer `add_question` over `add_note` / `add_finding` when th
 
 Wire every new node to either an active Plan via `link_nodes(new_id, PL-xxxx, "AROSE_FROM")` or to an act-specific Execution (`kind="discuss"|"pair"|"write"|...`) via `link_nodes(new_id, X-xxxx, "WAS_GENERATED_BY")`. Orphan nodes accumulate debt for `/wh:close`.
 
-### UPDATE — when conversation changes existing graph state
+### UPDATE: when conversation changes existing graph state
 
 These are easy to miss because the conversation moves on, but they are load-bearing:
 
@@ -105,7 +105,7 @@ These are easy to miss because the conversation moves on, but they are load-bear
 
 Never silently rewrite a Hypothesis `statement` or a Finding `description`. UPDATE existing prose only with explicit scientist approval.
 
-### DELETE — almost never
+### DELETE: almost never
 
 Wheeler does not delete by default. "Closing" a thread is a *status transition* (`Q-xxxx`: open→answered, `Plan`: in-progress→completed, `Hypothesis`: open→supported|refuted), not a hard delete. Provenance must stay reachable.
 
@@ -115,7 +115,7 @@ Long sessions accumulate orphan nodes and unswept conversation. `/wh:close` fixe
 
 > Done. When you're ready to lock this in, run `/wh:close` to sweep any remaining orphan nodes, mark answered questions, and write a session synthesis. Then `/wh:start` or `/wh:plan` for the next task.
 
-The close prompt is appropriate after: a plan is approved (in `/wh:plan`), all tasks of a plan execute (in `/wh:execute`), a `/wh:reconvene` review wraps, a draft is registered (in `/wh:write`), a pair session wraps (in `/wh:pair`), a `/wh:chat` session created any nodes, a `/wh:discuss` round closes a CONTEXT. It is NOT appropriate inside quick-action acts (`/wh:note`, `/wh:add`, `/wh:ask`).
+The close prompt is appropriate after: a plan is approved (in `/wh:plan`), all tasks of a plan execute (in `/wh:execute`), a `/wh:reconvene` review wraps, a draft is registered (in `/wh:write`), a pair session wraps (in `/wh:pair`), a `/wh:chat` session created any nodes, a `/wh:discuss` round closes a CONTEXT. It is not appropriate inside quick-action acts (`/wh:note`, `/wh:add`, `/wh:ask`).
 
 ### Action-prompt labeling rule (titles alongside [NODE_ID])
 

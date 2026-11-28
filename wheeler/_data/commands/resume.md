@@ -69,7 +69,7 @@ LIMIT 20
 
 If the active plan has no `AROSE_FROM` open questions, fall back to `query_open_questions(keyword=<investigation topic>)`.
 
-Each result becomes one line in the "Open Threads" section of Step 5. Use the labeled form: `[Q-xxxx] question text (priority N)`. If nothing comes back, write "No open threads from previous session" — do not omit the section, the absence itself is information.
+Each result becomes one line in the "Open Threads" section of Step 5. Use the labeled form: `[Q-xxxx] question text (priority N)`. If nothing comes back, write "No open threads from previous session": do not omit the section, the absence itself is information.
 
 ## Step 5: Present and Route
 
@@ -93,7 +93,7 @@ Present a concise summary:
 - <from .continue-here.md or graph OpenQuestion nodes not already in Open Threads>
 
 ## Suggested Next Step
-/wh:<command> — <reasoning>
+/wh:<command>: <reasoning>
 ```
 
 ### Routing Logic
@@ -101,13 +101,13 @@ Choose the best next action based on what you find:
 
 | Situation | Route |
 |-----------|-------|
-| Active team with completed tasks | `/wh:reconvene` — review team results |
-| Unreviewed headless task logs | `/wh:reconvene` — review results first |
-| Plan approved but not executed | `/wh:execute` — pick up the plan |
+| Active team with completed tasks | `/wh:reconvene`: review team results |
+| Unreviewed headless task logs | `/wh:reconvene`: review results first |
+| Plan approved but not executed | `/wh:execute`: pick up the plan |
 | Open threads exist (Q-xxxx) and scientist wants to resolve them | Address them inline or hand off the top-priority one |
 | Checkpoints need scientist judgment | Present them inline for quick decisions |
-| Investigation complete, need to write up | `/wh:write` — draft results |
-| No active work, graph has gaps | `/wh:plan` — start planning next investigation |
+| Investigation complete, need to write up | `/wh:write`: draft results |
+| No active work, graph has gaps | `/wh:plan`: start planning next investigation |
 | Continue-here suggests specific action | Follow its recommendation |
 
 ## Rules
