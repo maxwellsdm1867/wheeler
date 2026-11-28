@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/v0.16.1-blue" alt="v0.16.1">
+  <img src="https://img.shields.io/badge/v0.17.0-blue" alt="v0.17.0">
   <img src="https://img.shields.io/badge/status-beta-yellow" alt="Status: Beta">
   <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-native-orange" alt="Claude Code Native"></a>
   <a href="https://learn.chatgpt.com/docs/codex/cli"><img src="https://img.shields.io/badge/OpenAI%20Codex-native-000000?logo=openai&logoColor=white" alt="OpenAI Codex Native"></a>
@@ -261,7 +261,7 @@ Say “Wheeler, remember how we fixed that query” and `/wh:lesson` decides how
 Each version records its problem statement, benchmark task, source episode, optional harness dependencies, and authoring model/environment. Actual evaluations separately record their model, environment, and result artifacts. `capture_lesson` saves or revises it, `accept_skill` activates an endorsed candidate, and `retire_skill` removes obsolete guidance without deleting history. Session close also proposes uncaptured lessons. The capture tool records benchmark tasks; it does not execute them. See [implementation and test scope](docs/artifact-triggered-skills-design.md).
 
 
-**51 MCP tools** across 4 servers (core, queries, mutations, ops).
+**57 MCP tools** across 4 servers (core, queries, mutations, ops).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete technical spec: module dependency map, PROV schema, MCP tool listing, hardening patterns, design decisions.
 
@@ -276,6 +276,17 @@ Adding a new service is its own loop: the **`wheeler-service-creator`** skill sc
 ## What's New
 
 <details open>
+<summary><b>v0.17.0</b> (2026-11-28): confirmed deletes, conversation folders</summary>
+
+- **Deletes ask first**: `delete_node`, `execute_merge` and a consistency repair now put a yes/no in front of you through MCP elicitation before touching the graph, and the repair question shows how many files it will regenerate and delete. Declining, cancelling or a failed prompt changes nothing; headless runs are refused.
+- **Every tool is annotated**: all 57 tools declare whether they read, write, or destroy, so Claude Code runs graph reads in parallel, and the three opening tools (`graph_context`, `search_context`, `show_node`) load without a tool-search round trip.
+- **Conversation workspaces**: each conversation gets its own output folder and working record, `wheeler conversation audit` checks every file in it against the graph, and `/wh:close` reconciles that folder before its sweep.
+- **Acts rewritten for Opus 5.x**: no em dashes, no shouted MUST/NEVER, reasons attached to rules, and `/wh:queue` names the early stops an unattended run should avoid.
+- **Workflow skill creators**: `/wh:skill-creator` interviews you to build or adapt a Wheeler workflow skill for your artifacts, with a developer-side `wheeler-skill-creator` for scaffolding graph-aware skills in the repo.
+
+</details>
+
+<details>
 <summary><b>v0.16.1</b> (2026-09-15): lessons follow their artifacts</summary>
 
 - **Artifact-linked lessons**: Save reusable procedures with their target database, script, or dataset, retaining the original problem, benchmark task, revision history, and author/model provenance.
@@ -294,17 +305,6 @@ Adding a new service is its own loop: the **`wheeler-service-creator`** skill sc
 - **Listings return pointers**: `query_*` and search return `{id, type, headline, updated, content_version, degree}` by default, with the full text one `full=true` or one `show_node` away. Every disclosure level scored the same on a ten-task benchmark, so the smallest won.
 - **Tools return what you act on**: write results drop the echo of what you just sent, `show_node` reads many nodes at once and can answer "has this changed", and raw Cypher is capped and scoped. Replayed over a month of real sessions this removes 42 percent of result bytes.
 - **Fixes**: OpenQuestion nodes are visible to the `/wh:close` sweep again, and the statusline percentage matches `/context`.
-
-</details>
-
-<details>
-<summary><b>v0.15.0</b> (2026-08-11): one graph per project, on any machine</summary>
-
-- **A stored path means the same file on every machine.** Artifact paths are recorded as `${PROJECT}/src/run.py` and resolved per machine through named roots (`project`, plus anything you map in `~/.wheeler/config.yaml`, e.g. a Google Drive folder). Registering the same file twice, from a different directory or after moving the project, now finds the existing node instead of creating a second one.
-- **A shared graph no longer invalidates itself when opened elsewhere.** Every node records the machine, database and project that wrote it, and staleness is three-valued: only a file this machine owns can cascade. Opening a graph written on another computer used to report every script `FILE_NOT_FOUND` and mark everything downstream stale.
-- **A project names its own database, and its credential names only the server.** `neo4j.profile` in `wheeler.yaml` selects a keychain slot per project, so one project can move to a cloud instance without touching any other on the machine. An explicit `database:` beats the credential's, which is what lets several projects share one server and each keep its own graph.
-- **Several local Neo4j instances at once.** Neo4j Desktop starts one; the `bin/neo4j` inside each instance has no such limit. `wheeler db instances / start / stop / assign-ports` find them (including the JRE Desktop hides), give each its own **seven** ports (bolt, http, routing, backup, cluster, raft, discovery, not just bolt), and refuse to rewrite ports under a running server.
-- **Failures name the fix.** `wheeler db check` separates the three identical-looking local failures: the instance is stopped, no instance serves that port, or it is up but has no such database. `wheeler init` walks you onto a local instance or an Aura one, and `wheeler keepalive` stops a free cloud instance from being deleted after 90 days idle.
 
 </details>
 
@@ -354,7 +354,7 @@ wheeler/
 ├── tools/graph_tools/       # Provenance-completing mutations + queries
 └── workspace.py             # Project file scanner
 
-tests/                        # 3648 tests
+tests/                        # 3763 tests
 docs/                         # Getting started, architecture, project spec
 ```
 
@@ -366,7 +366,7 @@ docs/                         # Getting started, architecture, project spec
 
 **Bug reports:** Use the `dev-feedback` act (`/wh:dev-feedback` in Claude Code, `$dev-feedback` in Codex) from inside a session to file structured issues, or report at [GitHub Issues](https://github.com/maxwellsdm1867/wheeler/issues).
 
-**Tests:** `python -m pytest tests/ -v` (3648 tests). E2E tests require a running Neo4j: `python -m pytest tests/e2e/ -v`.
+**Tests:** `python -m pytest tests/ -v` (3763 tests). E2E tests require a running Neo4j: `python -m pytest tests/e2e/ -v`.
 
 **Architecture:** See [ARCHITECTURE.md](ARCHITECTURE.md) for the full technical spec (module dependency map, PROV schema, MCP tool listing, hardening patterns).
 
